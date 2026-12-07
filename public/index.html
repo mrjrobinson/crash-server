@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Crash</title>
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Crash">
+    <link rel="icon" type="image/jpeg" sizes="500x500" href="assets/img/CrashScoreKeeper.jpg">
+    <link rel="icon" type="image/jpeg" sizes="500x500" href="assets/img/CrashScoreKeeper.jpg" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/jpeg" sizes="500x500" href="assets/img/CrashScoreKeeper.jpg">
+    <link rel="icon" type="image/jpeg" sizes="500x500" href="assets/img/CrashScoreKeeper.jpg" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/jpeg" sizes="500x500" href="assets/img/CrashScoreKeeper.jpg">
+    <link rel="icon" type="image/jpeg" sizes="500x500" href="assets/img/CrashScoreKeeper.jpg">
+    <link rel="icon" type="image/jpeg" sizes="500x500" href="assets/img/CrashScoreKeeper.jpg">
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;display=swap">
+    <link rel="stylesheet" href="assets/css/crash.css">
+</head>
+
+<body>
+    <div id="homeScreen" class="screen active" style="display:flex;">
+        <div class="home-logo"><span>Crash</span></div>
+        <div class="home-sub"><span>Choose your mode</span></div>
+        <div class="home-cards">
+            <div class="home-tile game">
+                <div class="home-tile-icon"><span>🃏</span></div>
+                <div class="home-tile-label"><span>Local Play</span></div>
+                <div class="home-tile-desc"><span>Solo vs 3 CPU opponents</span></div>
+            </div>
+            <div id="onlineTile" class="home-tile online">
+                <div class="home-tile-icon"><span>🌐</span></div>
+                <div class="home-tile-label"><span>Online Play</span></div>
+                <div class="home-tile-desc"><span>Play with friends</span></div>
+            </div>
+            <div class="home-tile score">
+                <div class="home-tile-icon"><span>📊</span></div>
+                <div class="home-tile-label"><span>Scoreboard</span></div>
+                <div class="home-tile-desc"><span>Track a real game</span></div>
+            </div>
+        </div><button class="home-htp-btn" id="homeHtpBtn">How to Play?</button><button class="home-install-btn hidden" id="installBtn">📲 Add to Home Screen</button>
+        <div id="activeGamesCount" class="home-active-games" style="display:none;"><span>🟢 </span><span id="activeGamesNum">0</span><span> active game</span><span id="activeGamesPlural">s</span></div>
+        <div class="home-version"><span>First to 11 · Four 3s = instant win</span></div>
+        <div class="home-build-ver"><span>v1.0.71</span></div>
+    </div>
+    <div id="homeHtpOverlay" class="htp-overlay hidden">
+        <div class="htp-sheet">
+            <div class="htp-header">
+                <div class="htp-title"><span>How to Play Crash</span></div><button class="htp-close" id="homeHtpClose">✕</button>
+            </div>
+            <div class="htp-body">
+                <div class="htp-section">
+                    <div class="htp-section-title"><span>🎯 The Goal</span></div>
+                    <div class="htp-section-body"><span>Be the first player to reach </span><strong>11 points</strong><span>. Each deal you build 4 hands of cards — the best hand in each round wins a point.</span></div>
+                </div>
+                <div class="htp-section">
+                    <div class="htp-section-title"><span>🃏 Building Your Hands</span></div>
+                    <div class="htp-section-body"><span>You are dealt </span><strong>13 cards</strong><span>. Arrange them into </span><strong>4 hands</strong><span> (3 cards each) plus 1 spare card. Your hands must go </span><strong>strongest to weakest</strong><span> — H1 must beat H2, H2 must beat H3, and so on.</span></div>
+                </div>
+                <div class="htp-section">
+                    <div class="htp-section-title"><span>🏆 Hand Rankings</span></div>
+                    <div class="htp-rankings">
+                        <div class="htp-rank"><span class="htp-rank-num">1</span>
+                            <div><strong>Prial</strong><span> — 3 cards of the same value. Three 3s is the highest prial.</span></div>
+                        </div>
+                        <div class="htp-rank"><span class="htp-rank-num">2</span>
+                            <div><strong>On the Bounce</strong><span> — 3 cards of the same suit in sequence. A‑2‑3 is highest.</span></div>
+                        </div>
+                        <div class="htp-rank"><span class="htp-rank-num">3</span>
+                            <div><strong>Run</strong><span> — 3 cards in sequence, any suits.</span></div>
+                        </div>
+                        <div class="htp-rank"><span class="htp-rank-num">4</span>
+                            <div><strong>Flush</strong><span> — 3 cards of the same suit, not in sequence.</span></div>
+                        </div>
+                        <div class="htp-rank"><span class="htp-rank-num">5</span>
+                            <div><strong>Pair</strong><span> — 2 cards of the same value (only needs 2 cards).</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="htp-section">
+                    <div class="htp-section-title"><span>⚡ Scoring</span></div>
+                    <div class="htp-section-body"><span>Each round, all players reveal the same hand (e.g. everyone's H1). Best hand wins </span><strong>1 point</strong><span>. If two players tie, their hands cancel — the next best wins instead. If no one wins a round, the point </span><strong>carries</strong><span> to the next round.</span></div>
+                </div>
+                <div class="htp-section">
+                    <div class="htp-section-title"><span>💥 Crash!</span></div>
+                    <div class="htp-section-body"><span>If you win </span><strong>all 4 hands</strong><span> in a deal, you </span><strong>Crash</strong><span> and win the game instantly. Being dealt </span><strong>four 3s</strong><span> is also an instant Crash win.</span></div>
+                </div>
+                <div class="htp-section">
+                    <div class="htp-section-title"><span>🎲 Four of a Kind Bonus</span></div>
+                    <div class="htp-section-body"><span>If you are dealt 4 cards of the same value, use 3 as a Prial and place the 4th in another hand. You earn a </span><strong>bonus point</strong><span> for doing so.</span></div>
+                </div>
+                <div class="htp-section">
+                    <div class="htp-section-title"><span>💷 Money (Real Games)</span></div>
+                    <div class="htp-section-body"><span>Each loser pays </span><strong>10p per point</strong><span> they were short of 11. Any player on 0 points pays </span><strong>double (£2.20)</strong><span>. Use the Scoreboard mode to track this automatically.</span></div>
+                </div>
+            </div><button class="htp-got-it" id="homeHtpGotIt">Got it — let's play!</button>
+        </div>
+    </div>
+    <div id="gameScreen" class="screen" style="display:none;">
+        <div id="startOverlay" class="overlay">
+            <div class="sheet"><button id="startOverlayCloseBtn" style="position:absolute;top:12px;right:14px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;line-height:1;padding:4px;">✕</button>
+                <h1>Crash</h1>
+                <p>4 players · 13 cards each · build 4 hands of 3 · first to 11</p>
+                <div class="field-row">
+                    <div>
+                        <div class="field-label"><span>Your name</span></div><input id="playerNameInput" class="field-input" maxlength="14" placeholder="Your name" value="You">
+                    </div>
+                    <div>
+                        <div class="field-label"><span>CPU difficulty</span></div><select class="field-select" id="difficultySelect">
+                            <option value="easy">Easy</option>
+                            <option value="normal" selected="">Normal</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-row"><button class="btn btn-primary" id="startGameBtn">Start game</button><button class="btn btn-ghost" id="continueGameBtn">Continue</button></div>
+            </div>
+        </div>
+        <div id="endOverlay" class="overlay hidden">
+            <div class="sheet">
+                <div id="endTitle" class="end-title"><span>Winner!</span></div>
+                <div class="confetti-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div id="endMessage" class="end-msg"></div>
+                <div class="btn-row" style="margin-top:16px;"><button class="btn btn-primary" id="playAgainBtn">Play again</button><button class="btn btn-ghost" id="closeEndBtn">View table</button><button class="btn btn-ghost" id="endGameBtn">End game</button></div>
+            </div>
+        </div>
+        <div id="gameMenuOverlay" class="overlay hidden">
+            <div class="sheet">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold);margin-bottom:12px;"><span>Menu</span></div>
+                <div style="display:grid;gap:8px;">
+                    <div>
+                        <div class="field-label"><span>CPU difficulty</span></div><select class="field-select" id="difficultyToolbar">
+                            <option value="easy">Easy</option>
+                            <option value="normal" selected="">Normal</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-row" style="flex-direction:column;gap:8px;margin-top:14px;"><button class="btn btn-ghost" id="menuClearBtn">Clear my hands</button><button class="btn btn-danger" id="menuNewGameBtn">New game</button><button class="btn btn-ghost" id="menuEndGameBtn">End game</button><button class="btn btn-ghost" id="menuCloseBtn">Close</button></div>
+                <div style="margin-top:12px;font-size:0.72rem;color:var(--muted);line-height:1.6;"><span> Prial › On the Bounce › Run › Flush › Pair · Tied hands cancel · Point carries if no winner · Four 3s = instant win </span></div>
+            </div>
+        </div>
+        <div id="revealOverlay" class="hidden">
+            <div class="reveal-header">
+                <div>
+                    <div id="revealTitle" class="reveal-title"><span>Round Results</span></div>
+                    <div id="revealSubtitle" class="reveal-subtitle"></div>
+                </div><button class="btn btn-ghost" id="revealNextBtn" style="min-width:80px;flex:none;padding:9px 14px;">Next deal</button>
+            </div>
+            <div id="revealBody"></div>
+        </div>
+        <div id="topbar"></div>
+        <div id="statusbar">
+            <div class="status-left"><span id="tagDeal" class="tag deal">Deal 1</span><span id="tagCarry" class="tag carry hidden">Carry: 0</span><span id="tagRemain" class="tag remain">13 left</span><span id="tagBonus" class="tag hidden"></span></div>
+            <div class="status-right"><button id="sortBtn" class="icon-btn">⇅</button><button id="autoArrBtn" class="icon-btn" title="Auto arrange">✦</button><button id="gameBackBtn" class="icon-btn">←</button><button id="gameMenuBtn" class="icon-btn">☰</button></div>
+        </div>
+        <div id="hands-area"></div>
+        <div id="cards-area">
+            <div id="cards-grid"></div>
+        </div>
+        <div id="play-area"><button id="playBtn">Play this deal</button></div>
+    </div>
+    <div id="scoreScreen" class="screen" style="display:none;">
+        <div id="sbModePicker" class="sb-mode-picker">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--gold);letter-spacing:0.06em;line-height:1;"><span>Scoreboard</span></div>
+            <div style="font-size:0.78rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;font-weight:700;margin-top:4px;"><span>Choose your mode</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;width:100%;max-width:340px;">
+                <div id="sbModeStandard" class="sb-mode-tile">
+                    <div class="sb-mode-icon"><span>📊</span></div>
+                    <div class="sb-mode-label"><span>Standard</span></div>
+                    <div class="sb-mode-desc"><span>One device tracks the scores</span></div>
+                </div>
+                <div id="sbModeLive" class="sb-mode-tile">
+                    <div class="sb-mode-icon"><span>🔴</span></div>
+                    <div class="sb-mode-label"><span>Live</span></div>
+                    <div class="sb-mode-desc"><span>Everyone follows along on their phone</span></div>
+                </div>
+            </div><button id="sbModeBack" style="margin-top:24px;background:transparent;border:1px solid var(--border);border-radius:999px;padding:8px 22px;color:var(--muted);font:inherit;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;width:auto;">← Back</button>
+        </div>
+        <div id="sbScreenHeader" class="screen-header sb-hidden"><button class="back-btn" id="sbBackFromStandard">←</button>
+            <div class="screen-title"><span>Scoreboard</span></div>
+            <div style="display:flex;gap:6px;align-items:center;"><button id="fullHouseBtn">FULL HOUSE</button><button id="sbMenuBtn" class="icon-btn" style="font-size:1.3rem;">⋮</button></div>
+        </div>
+        <div id="scoreContent" class="sb-hidden">
+            <div id="sbBoard" class="sb-board"></div>
+            <p class="sb-hint">Tap + or − to adjust · First to 11 wins · Tap FULL HOUSE if someone is dealt four 3s</p>
+        </div>
+        <div id="sbLivePanel" style="display:none;flex-direction:column;flex:1;overflow:hidden;"></div>
+        <div id="sbMenuPanel" class="sb-menu-panel">
+            <div class="sb-menu-row"><button class="btn btn-accent" id="sbNewGameBtn" style="flex:1;">New game</button><select class="sb-menu-select" id="sbPlayerCount" style="width:80px;flex:none;">
+                    <option value="2">2P</option>
+                    <option value="3">3P</option>
+                    <option value="4" selected="">4P</option>
+                </select></div><button class="btn btn-warning" id="sbResetScoresBtn">Reset scores</button><button class="btn btn-ghost" id="sbUndoBtn">Undo</button><button class="btn btn-ghost" id="sbResetNamesBtn">Reset names</button><button class="btn btn-danger" id="sbClearSavedBtn">Clear saved data</button>
+        </div>
+        <div id="fhModal" class="fh-backdrop" hidden="">
+            <div class="fh-modal">
+                <h2>Full House</h2>
+                <p>Select the player who has four 3s — they win instantly.</p>
+                <div id="fhPlayerList" class="fh-list"></div><button class="btn btn-ghost" id="fhCancelBtn" style="width:100%;">Cancel</button>
+            </div>
+        </div>
+        <div id="htpModal" class="fh-backdrop" hidden="">
+            <div class="htp-modal">
+                <h2>How to Play</h2>
+                <div class="htp-body"><strong>Objective</strong><br><span> Be the first to reach 11 points, or win instantly by crashing (winning all 4 hands) or being dealt four 3s.</span><br><br><strong>Setup</strong><br><span> Each player is dealt 13 cards and creates 4 hands of 3 cards, leaving 1 unused. Arrange strongest to weakest.</span><br><br><strong>Playing</strong><br><span> Each player reveals their first hand in turn, then second, and so on. Best hand each round wins 1 point. Tied hands cancel each other out — next best wins instead.</span><br><br><strong>Hand rankings</strong><br><em>Prial</em><span> — 3 of same value. 3s are highest. Four 3s = instant win (Full House).</span><br><em>On the Bounce</em><span> — 3 same suit in sequence. A‑2‑3 is highest.</span><br><em>Run</em><span> — 3 in sequence, any suit.</span><br><em>Flush</em><span> — 3 same suit, not in sequence. Named by highest card.</span><br><em>Pair</em><span> — 2 of same value.</span><br><br><strong>Four of a kind</strong><br><span> If dealt 4 of same value, use 3 as Prial and 1 elsewhere. Declare it — you earn a bonus point.</span><br><br><strong>Scoring &amp; money</strong><br><span> Each winning hand = 1 point. First to 11 wins. Each loser pays 10p per point they were short of 11. Any player on 0 pays double (£2.20). </span></div><button class="btn btn-ghost" id="htpCloseBtn" style="width:100%;margin-top:14px;">Close</button>
+            </div>
+        </div>
+        <div id="sbCrashOverlay" class="sb-crash-overlay" hidden="">
+            <div class="sb-crash-text"><span>CRASHED</span></div>
+        </div>
+        <div id="sbConfetti" class="sb-confetti" hidden=""></div>
+    </div>
+    <div id="onlineScreen" class="screen" style="display:none;">
+        <div id="onlineContainer"></div>
+        <div id="onlineWaitingOverlay" style="display:none;">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--gold);letter-spacing:0.06em;"><span>Waiting for players…</span></div>
+            <div class="waiting-dots"><span></span><span></span><span></span></div>
+            <div id="onlineWaitingGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:360px;"></div>
+            <div id="waitingTimerWrap" style="display:none;flex-direction:column;align-items:center;gap:6px;margin-top:8px;">
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;"><span>Auto-submitting in</span></div>
+                <div id="waitingTimerNum" style="font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--danger);line-height:1;"><span>20</span></div>
+            </div>
+        </div>
+        <div id="onlineRevealOverlay" style="display:none;">
+            <div class="reveal-header">
+                <div>
+                    <div id="oRevealTitle" class="reveal-title"><span>Round by Round</span></div>
+                    <div id="oRevealSub" class="reveal-subtitle"></div>
+                </div><button class="btn btn-ghost" id="oRevealNextBtn" style="width:auto;padding:8px 14px;margin:0;font-size:0.82rem;display:none;">Next deal</button>
+            </div>
+            <div id="oRevealDots" class="reveal-progress"></div>
+            <div id="oRevealScoresBar" class="reveal-scores-bar"></div>
+            <div class="reveal-round-header">
+                <div id="oRevealRoundLabel" class="reveal-round-label"><span>—</span></div>
+                <div id="oRevealRoundOutcome" class="reveal-round-outcome"></div>
+            </div>
+            <div id="oRevealPlayersGrid" class="reveal-players-grid"></div>
+            <div id="oRevealBody"></div>
+        </div>
+    </div>
+    <div id="toastWrap" class="toast-wrap"></div>
+    <script src="assets/bootstrap/js/bootstrap.min.js"></script>
+    <script src="assets/js/socket-shim.js"></script>
+    <script src="assets/js/crash.js"></script>
+</body>
+
+</html>

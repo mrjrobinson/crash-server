@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "crash",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CRASH_HUB", "class_name": "CrashHub" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["CrashHub"] }
+  ],
+  "observability": { "enabled": true }
+}

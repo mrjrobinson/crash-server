@@ -1,0 +1,250 @@
+// Crash game rules: deck, hand evaluation, scoring and CPU play.
+// Ported unchanged from the original Node server (server.js).
+
+const SUITS = [
+  { key: 'S', symbol: '♠', colour: 'black' },
+  { key: 'H', symbol: '♥', colour: 'red' },
+  { key: 'D', symbol: '♦', colour: 'red' },
+  { key: 'C', symbol: '♣', colour: 'black' }
+];
+const VALUE_ORDER = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const DESC_ORDER  = ['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+const DISP_LONG = {A:'Ace',K:'King',Q:'Queen',J:'Jack',10:'10',9:'9',8:'8',7:'7',6:'6',5:'5',4:'4',3:'3',2:'2'};
+
+function dvl(v) { return DISP_LONG[v] || v; }
+function valueToRank(v) { return VALUE_ORDER.indexOf(v) + 2; }
+
+function createDeck() {
+  const d = [];
+  for (const s of SUITS)
+    for (const v of VALUE_ORDER)
+      d.push({ id: `${v}${s.key}`, value: v, suit: s.key, symbol: s.symbol, colour: s.colour });
+  return d;
+}
+function shuffle(deck) {
+  const a = deck.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function sortCards(cards) {
+  return cards.slice().sort((a, b) => {
+    const ra = DESC_ORDER.indexOf(a.value), rb = DESC_ORDER.indexOf(b.value);
+    if (ra !== rb) return ra - rb;
+    return a.suit.localeCompare(b.suit);
+  });
+}
+
+// ── Hand evaluation (server-side for scoring authority) ──
+const RANKINGS = {
+  prial: ["3 x 3s","3 x Ace's","3 x Kings","3 x Queens","3 x Jacks","3 x 10's","3 x 9's","3 x 8's","3 x 7's","3 x 6's","3 x 5's","3 x 4's","3 x 2's"],
+  onTheBounce: ["Ace, 2, 3","Ace, King, Queen","King, Queen, Jack","Queen, Jack, 10","Jack, 10, 9","10, 9, 8","9, 8, 7","8, 7, 6","7, 6, 5","6, 5, 4","5, 4, 3","4, 3, 2"],
+  run: ["Ace, 2, 3","Ace, King, Queen","King, Queen, Jack","Queen, Jack, 10","Jack, 10, 9","10, 9, 8","9, 8, 7","8, 7, 6","7, 6, 5","6, 5, 4","5, 4, 3","4, 3, 2"],
+  flush: ["Ace, King, Jack","Ace, King, 10","Ace, King, 9","Ace, King, 8","Ace, King, 7","Ace, King, 6","Ace, King, 5","Ace, King, 4","Ace, King, 3","Ace, King, 2","Ace, Queen, Jack","Ace, Queen, 10","Ace, Queen, 9","Ace, Queen, 8","Ace, Queen, 7","Ace, Queen, 6","Ace, Queen, 5","Ace, Queen, 4","Ace, Queen, 3","Ace, Queen, 2","Ace, Jack, 10","Ace, Jack, 9","Ace, Jack, 8","Ace, Jack, 7","Ace, Jack, 6","Ace, Jack, 5","Ace, Jack, 4","Ace, Jack, 3","Ace, Jack, 2","Ace, 10, 9","Ace, 10, 8","Ace, 10, 7","Ace, 10, 6","Ace, 10, 5","Ace, 10, 4","Ace, 10, 3","Ace, 10, 2","Ace, 9, 8","Ace, 9, 7","Ace, 9, 6","Ace, 9, 5","Ace, 9, 4","Ace, 9, 3","Ace, 9, 2","Ace, 8, 7","Ace, 8, 6","Ace, 8, 5","Ace, 8, 4","Ace, 8, 3","Ace, 8, 2","Ace, 7, 6","Ace, 7, 5","Ace, 7, 4","Ace, 7, 3","Ace, 7, 2","Ace, 6, 5","Ace, 6, 4","Ace, 6, 3","Ace, 6, 2","Ace, 5, 4","Ace, 5, 3","Ace, 5, 2","Ace, 4, 3","Ace, 4, 2","Ace, 3, 2","King, Queen, 10","King, Queen, 9","King, Queen, 8","King, Queen, 7","King, Queen, 6","King, Queen, 5","King, Queen, 4","King, Queen, 3","King, Queen, 2","King, Jack, 10","King, Jack, 9","King, Jack, 8","King, Jack, 7","King, Jack, 6","King, Jack, 5","King, Jack, 4","King, Jack, 3","King, Jack, 2","King, 10, 9","King, 10, 8","King, 10, 7","King, 10, 6","King, 10, 5","King, 10, 4","King, 10, 3","King, 10, 2","King, 9, 8","King, 9, 7","King, 9, 6","King, 9, 5","King, 9, 4","King, 9, 3","King, 9, 2","King, 8, 7","King, 8, 6","King, 8, 5","King, 8, 4","King, 8, 3","King, 8, 2","King, 7, 6","King, 7, 5","King, 7, 4","King, 7, 3","King, 7, 2","King, 6, 5","King, 6, 4","King, 6, 3","King, 6, 2","King, 5, 4","King, 5, 3","King, 5, 2","King, 4, 3","King, 4, 2","King, 3, 2","Queen, Jack, 9","Queen, Jack, 8","Queen, Jack, 7","Queen, Jack, 6","Queen, Jack, 5","Queen, Jack, 4","Queen, Jack, 3","Queen, Jack, 2","Queen, 10, 9","Queen, 10, 8","Queen, 10, 7","Queen, 10, 6","Queen, 10, 5","Queen, 10, 4","Queen, 10, 3","Queen, 10, 2","Queen, 9, 8","Queen, 9, 7","Queen, 9, 6","Queen, 9, 5","Queen, 9, 4","Queen, 9, 3","Queen, 9, 2","Queen, 8, 7","Queen, 8, 6","Queen, 8, 5","Queen, 8, 4","Queen, 8, 3","Queen, 8, 2","Queen, 7, 6","Queen, 7, 5","Queen, 7, 4","Queen, 7, 3","Queen, 7, 2","Queen, 6, 5","Queen, 6, 4","Queen, 6, 3","Queen, 6, 2","Queen, 5, 4","Queen, 5, 3","Queen, 5, 2","Queen, 4, 3","Queen, 4, 2","Queen, 3, 2","Jack, 10, 8","Jack, 10, 7","Jack, 10, 6","Jack, 10, 5","Jack, 10, 4","Jack, 10, 3","Jack, 10, 2","Jack, 9, 8","Jack, 9, 7","Jack, 9, 6","Jack, 9, 5","Jack, 9, 4","Jack, 9, 3","Jack, 9, 2","Jack, 8, 7","Jack, 8, 6","Jack, 8, 5","Jack, 8, 4","Jack, 8, 3","Jack, 8, 2","Jack, 7, 6","Jack, 7, 5","Jack, 7, 4","Jack, 7, 3","Jack, 7, 2","Jack, 6, 5","Jack, 6, 4","Jack, 6, 3","Jack, 6, 2","Jack, 5, 4","Jack, 5, 3","Jack, 5, 2","Jack, 4, 3","Jack, 4, 2","Jack, 3, 2","10, 9, 7","10, 9, 6","10, 9, 5","10, 9, 4","10, 9, 3","10, 9, 2","10, 8, 7","10, 8, 6","10, 8, 5","10, 8, 4","10, 8, 3","10, 8, 2","10, 7, 6","10, 7, 5","10, 7, 4","10, 7, 3","10, 7, 2","10, 6, 5","10, 6, 4","10, 6, 3","10, 6, 2","10, 5, 4","10, 5, 3","10, 5, 2","10, 4, 3","10, 4, 2","10, 3, 2","9, 8, 6","9, 8, 5","9, 8, 4","9, 8, 3","9, 8, 2","9, 7, 6","9, 7, 5","9, 7, 4","9, 7, 3","9, 7, 2","9, 6, 5","9, 6, 4","9, 6, 3","9, 6, 2","9, 5, 4","9, 5, 3","9, 5, 2","9, 4, 3","9, 4, 2","9, 3, 2","8, 7, 5","8, 7, 4","8, 7, 3","8, 7, 2","8, 6, 5","8, 6, 4","8, 6, 3","8, 6, 2","8, 5, 4","8, 5, 3","8, 5, 2","8, 4, 3","8, 4, 2","8, 3, 2","7, 6, 4","7, 6, 3","7, 6, 2","7, 5, 4","7, 5, 3","7, 5, 2","7, 4, 3","7, 4, 2","7, 3, 2","6, 5, 3","6, 5, 2","6, 4, 3","6, 4, 2","6, 3, 2","5, 4, 2","5, 3, 2"],
+  pair: ["2 x Ace's","2 x Kings","2 x Queens","2 x Jacks","2 x 10's","2 x 9's","2 x 8's","2 x 7's","2 x 6's","2 x 5's","2 x 4's","2 x 3's","2 x 2's"]
+};
+
+const rankMaps = {
+  prial: new Map(RANKINGS.prial.map((t,i) => [t,i])),
+  onTheBounce: new Map(RANKINGS.onTheBounce.map((t,i) => [t,i])),
+  run: new Map(RANKINGS.run.map((t,i) => [t,i])),
+  flush: new Map(RANKINGS.flush.map((t,i) => [t,i])),
+  pair: new Map(RANKINGS.pair.map((t,i) => [t,i]))
+};
+
+function countsByValue(cards) {
+  const m = new Map();
+  for (const c of cards) m.set(c.value, (m.get(c.value) || 0) + 1);
+  return m;
+}
+function getRunSeq(cards) {
+  const vals = [...new Set(cards.map(c => c.value))];
+  if (vals.length !== 3) return null;
+  const wheel = ['A','2','3'].every(v => vals.includes(v));
+  const royal = ['Q','K','A'].every(v => vals.includes(v));
+  if (wheel) return 'Ace, 2, 3';
+  if (royal) return 'Ace, King, Queen';
+  const asc = vals.slice().sort((a,b) => valueToRank(a) - valueToRank(b));
+  const n = asc.map(v => valueToRank(v));
+  if (n[0]+1===n[1] && n[1]+1===n[2]) return asc.slice().reverse().map(dvl).join(', ');
+  return null;
+}
+function getFlushLabel(cards) {
+  const vals = [...new Set(cards.map(c => c.value))];
+  if (vals.length !== 3) return null;
+  return vals.slice().sort((a,b) => DESC_ORDER.indexOf(a) - DESC_ORDER.indexOf(b)).map(dvl).join(', ');
+}
+function getPrialLabel(cards) {
+  const m = countsByValue(cards); if (m.size !== 1) return null;
+  const v = cards[0].value; const s = ['K','Q','J','3'].includes(v) ? 's' : "'s";
+  return `3 x ${dvl(v)}${s}`;
+}
+function getPairLabel(cards) {
+  const m = countsByValue(cards);
+  const e = [...m.entries()].find(([,c]) => c === 2); if (!e) return null;
+  const v = e[0]; const s = ['K','Q','J'].includes(v) ? 's' : "'s";
+  return `2 x ${dvl(v)}${s}`;
+}
+function evaluateHand(cards) {
+  if (!cards || cards.length < 2 || cards.length > 3) return null;
+  if (cards.length === 2) {
+    const prl = getPairLabel(cards);
+    if (prl && rankMaps.pair.has(prl)) return { kind:'Pair', rankGroup:1, rankingIndex:rankMaps.pair.get(prl), rankingText:prl };
+    return null;
+  }
+  const pl = getPrialLabel(cards);
+  if (pl && rankMaps.prial.has(pl)) return { kind:'Prial', rankGroup:5, rankingIndex:rankMaps.prial.get(pl), rankingText:pl };
+  const same = cards.every(c => c.suit === cards[0].suit);
+  const rt = getRunSeq(cards);
+  if (same && rt && rankMaps.onTheBounce.has(rt)) return { kind:'On The Bounce', rankGroup:4, rankingIndex:rankMaps.onTheBounce.get(rt), rankingText:rt };
+  if (rt && rankMaps.run.has(rt)) return { kind:'Run', rankGroup:3, rankingIndex:rankMaps.run.get(rt), rankingText:rt };
+  if (same) { const fl = getFlushLabel(cards); if (fl && rankMaps.flush.has(fl)) return { kind:'Flush', rankGroup:2, rankingIndex:rankMaps.flush.get(fl), rankingText:fl }; }
+  const prl = getPairLabel(cards);
+  if (prl && rankMaps.pair.has(prl)) return { kind:'Pair', rankGroup:1, rankingIndex:rankMaps.pair.get(prl), rankingText:prl };
+  return null;
+}
+function compareHands(a, b) {
+  if (!a && !b) return 0; if (!a) return -1; if (!b) return 1;
+  if (a.rankGroup !== b.rankGroup) return a.rankGroup > b.rankGroup ? 1 : -1;
+  if (a.rankingIndex !== b.rankingIndex) return a.rankingIndex < b.rankingIndex ? 1 : -1;
+  return 0;
+}
+function hasFourThrees(cards) { return cards.filter(c => c.value === '3').length === 4; }
+function hasFourOfAKind(cards) {
+  const m = countsByValue(cards);
+  for (const [v, c] of m.entries()) if (c === 4) return v;
+  return null;
+}
+function handsInOrder(hands) {
+  let lastEval = null;
+  for (const hand of hands) {
+    const ev = evaluateHand(hand);
+    if (!ev) continue;
+    if (lastEval && compareHands(ev, lastEval) > 0) return false;
+    lastEval = ev;
+  }
+  return true;
+}
+
+function scoreRound(room, roundIndex) {
+  const played = room.players.map(player => {
+    const cards = (player.hands || [])[roundIndex] || [];
+    const ev = evaluateHand(cards);
+    return { playerId: player.id, player: player.name, cards, eval: ev, status: ev ? 'played' : 'ignored', fourOfAKindValue: player.fourOfAKindValue || null, bonusApplied: player.bonusApplied || false };
+  });
+  let remaining = played.filter(p => p.eval).slice();
+  let winner = null;
+  const cancelledIds = new Set();
+  while (remaining.length > 0 && !winner) {
+    remaining.sort((a,b) => -compareHands(a.eval, b.eval));
+    const top = remaining[0];
+    const ties = remaining.filter(x => compareHands(x.eval, top.eval) === 0);
+    if (ties.length === 1) { winner = top; break; }
+    ties.forEach(t => cancelledIds.add(t.playerId));
+    remaining = remaining.filter(x => !cancelledIds.has(x.playerId));
+  }
+  played.forEach(p => {
+    if (!p.eval) p.status = 'ignored';
+    else if (winner && p.playerId === winner.playerId) p.status = 'winner';
+    else if (cancelledIds.has(p.playerId)) p.status = 'cancelled';
+    else p.status = 'played';
+  });
+  return { played, winner };
+}
+
+function playDeal(room) {
+  let carry = room.carryPoints;
+  const roundResults = [];
+  const roundWinners = [];
+  let gameWinner = null, gameMsg = '', winningRound = null;
+
+  for (let round = 0; round < 4; round++) {
+    const result = scoreRound(room, round);
+    let outcome = '';
+    const carryBefore = carry; // capture BEFORE modifying
+    if (result.winner) {
+      const wp = room.players.find(p => p.id === result.winner.playerId);
+      const gained = 1 + carryBefore;
+      wp.score += gained;
+      carry = 0;
+      roundWinners.push(wp.name);
+      outcome = `${wp.name} wins${gained > 1 ? ` (${gained} pts, incl. carry)` : ''}`;
+      if (wp.score >= 11) {
+        wp.score = 11;
+        gameWinner = wp;
+        gameMsg = `${wp.name} reaches 11 — wins on round ${round+1} of deal ${room.currentDeal}!`;
+        winningRound = round + 1;
+        roundResults.push({ round: round+1, played: result.played, winner: result.winner, outcome, carry, carryBefore, winningRound: true });
+        break;
+      }
+    } else {
+      carry += 1;
+      outcome = `No winner — carry now ${carry}`;
+    }
+    roundResults.push({ round: round+1, played: result.played, winner: result.winner, outcome, carry, carryBefore, winningRound: false });
+  }
+
+  room.carryPoints = gameWinner ? 0 : carry;
+
+  // Check crash conditions
+  if (!gameWinner) {
+    for (const p of room.players) {
+      if (hasFourThrees(p.dealCards || [])) {
+        p.score = 11; gameWinner = p; gameMsg = `${p.name} had four 3s — instant Crash!`; break;
+      }
+    }
+  }
+  if (!gameWinner && roundWinners.length === 4 && roundWinners.every(n => n === roundWinners[0])) {
+    gameWinner = room.players.find(p => p.name === roundWinners[0]);
+    if (gameWinner) gameMsg = `${gameWinner.name} won all four hands — Crash!`;
+  }
+  if (gameWinner) { gameWinner.score = Math.min(gameWinner.score, 11); room.gameOver = true; }
+
+  return { roundResults, gameWinner, gameMsg, winningRound };
+}
+
+// ── Pair counting helper ──
+function countPairs(cards) {
+  const m = new Map();
+  cards.forEach(c => m.set(c.value, (m.get(c.value) || 0) + 1));
+  let pairs = 0;
+  m.forEach(count => { if (count >= 2) pairs++; });
+  return pairs;
+}
+
+// ── CPU hand arrangement (server-side for CPU players) ──
+function cpuOptimise(cards) {
+  const idxs = cards.map((_,i) => i);
+  function combos(arr, size) {
+    const out = [];
+    function walk(start, combo) {
+      if (combo.length === size) { out.push(combo.slice()); return; }
+      for (let i = start; i < arr.length; i++) { combo.push(arr[i]); walk(i+1, combo); combo.pop(); }
+    }
+    walk(0, []); return out;
+  }
+  const scored = [...combos(idxs,3), ...combos(idxs,2)].map(combo => {
+    const hand = combo.map(i => cards[i]);
+    const ev = evaluateHand(hand);
+    // If a 3-card hand only evaluates as a Pair, don't use it —
+    // prefer the 2-card pair so the spare card can be used elsewhere
+    if(ev && ev.kind === 'Pair' && combo.length === 3) return { combo, hand, ev, score: -1 };
+    return { combo, hand, ev, score: ev ? ev.rankGroup*10000 - ev.rankingIndex : -1 };
+  }).filter(x => x.score >= 0).sort((a,b) => b.score - a.score);
+  const used = new Set(), picked = [];
+  for (const item of scored) {
+    if (picked.length >= 4) break;
+    if (item.combo.some(i => used.has(i))) continue;
+    item.combo.forEach(i => used.add(i));
+    picked.push(item.hand);
+  }
+  while (picked.length < 4) picked.push([]);
+  return picked.sort((a,b) => compareHands(evaluateHand(b), evaluateHand(a)));
+}
+
+export {
+  createDeck, shuffle, sortCards, evaluateHand, compareHands, hasFourThrees,
+  hasFourOfAKind, handsInOrder, scoreRound, playDeal, countPairs, cpuOptimise
+};

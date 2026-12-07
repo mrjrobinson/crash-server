@@ -1,16 +1,15 @@
 {
-  "name": "crash-server",
-  "version": "1.0.0",
-  "description": "Crash card game multiplayer server",
-  "main": "server.js",
+  "name": "crash",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Crash card game: client and multiplayer server on Cloudflare Workers",
+  "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
   },
-  "dependencies": {
-    "express": "^4.18.2",
-    "socket.io": "^4.6.1"
-  },
-  "engines": {
-    "node": ">=18.0.0"
+  "devDependencies": {
+    "wrangler": "^4"
   }
 }
