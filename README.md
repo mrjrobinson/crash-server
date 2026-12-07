@@ -5,7 +5,10 @@ Cloudflare Worker.
 
 ```
 public/            the game client (HTML, CSS, JS, images), served as static assets
+  assets/css/refresh.css     v2 visual refresh, layered over crash.css
   assets/js/socket-shim.js   small Socket.io-style client used by crash.js
+  assets/js/app.js           service worker registration and screen wake lock
+  sw.js                      offline support (network-first, cache as fallback)
 src/index.js       Worker + "CrashHub" Durable Object: rooms, dealing, scoring, live scoreboard
 src/game.js        game rules: deck, hand rankings, scoring, CPU players
 test/              unit tests and an end-to-end multiplayer test

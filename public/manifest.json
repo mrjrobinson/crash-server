@@ -1,1 +1,19 @@
-{"short_name":"Crash","name":"Crash Score Keeper","icons":[{"src":"/assets/img/CrashScoreKeeper.jpg","type":"image/jpeg","sizes":"500x500"},{"src":"/assets/img/CrashScoreKeeper.jpg","type":"image/jpeg","sizes":"500x500"}],"display":"fullscreen"}
+{
+  "name": "Crash",
+  "short_name": "Crash",
+  "description": "The Crash card game: play solo or online with friends, or keep score at the table.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0a1510",
+  "theme_color": "#0a1510",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
