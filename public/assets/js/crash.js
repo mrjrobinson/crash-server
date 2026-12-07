@@ -635,7 +635,7 @@ const GAME = (() => {
     el.innerHTML=_pipHTML(ps);
   }
   function buildRevealScoreBar(scoringPlayerId){
-    return`<div class="reveal-scores-bar">${STATE.players.map(p=>`<div class="rscore-chip${p.isHuman?' you':''}${STATE.gameOver&&p.score>=11?' winner-chip':''}${p.id===scoringPlayerId?' scoring':''}" id="rscore_${p.id}">
+    return`<div class="reveal-scores-bar">${STATE.players.map(p=>`<div class="rscore-chip${p.isHuman?' you':''}${p.id===scoringPlayerId?' scoring':''}" id="rscore_${p.id}">
       <div class="rscore-name">${p.name}</div>
       <div class="rscore-val" id="rscoreval_${p.id}">${revealScores[p.id]??0}</div>
       ${buildPipRow(p.id)}
