@@ -1,4 +1,4 @@
-// Crash v2.0.1
+// Crash v2.0.6
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -33,6 +33,33 @@ function showScreen(id) {
   }
   // Always remove floating game-end overlay on screen switch
   const _oer = document.getElementById('oEndRow'); if(_oer) _oer.remove();
+}
+
+// ══════════════════════════════════════
+// PLAYING CARD FACES
+// ══════════════════════════════════════
+const SUIT_ID={'♠':'spade','♥':'heart','♦':'diamond','♣':'club'};
+function suitSVG(symbol,cls){return`<svg class="${cls||''}" viewBox="0 0 24 24" aria-hidden="true"><use href="#suit-${SUIT_ID[symbol]||'spade'}"/></svg>`;}
+// Pip positions [x%, y%] for 2–10, as on a standard deck
+const PIP_LAYOUT={
+  2:[[50,0],[50,100]],
+  3:[[50,0],[50,50],[50,100]],
+  4:[[0,0],[100,0],[0,100],[100,100]],
+  5:[[0,0],[100,0],[50,50],[0,100],[100,100]],
+  6:[[0,0],[100,0],[0,50],[100,50],[0,100],[100,100]],
+  7:[[0,0],[100,0],[50,25],[0,50],[100,50],[0,100],[100,100]],
+  8:[[0,0],[100,0],[50,25],[0,50],[100,50],[50,75],[0,100],[100,100]],
+  9:[[0,0],[100,0],[0,33.3],[100,33.3],[50,50],[0,66.7],[100,66.7],[0,100],[100,100]],
+  10:[[0,0],[100,0],[50,16.7],[0,33.3],[100,33.3],[0,66.7],[100,66.7],[50,83.3],[0,100],[100,100]]
+};
+function cardFaceHTML(card){
+  const r=card.value, sym=card.symbol;
+  const idx=cls=>`<span class="cf-idx${r==='10'?' ten':''}${cls}"><b>${r}</b>${suitSVG(sym)}</span>`;
+  let mid;
+  if(r==='A') mid=`<span class="cf-ace">${suitSVG(sym)}</span>`;
+  else if(r==='J'||r==='Q'||r==='K') mid=`<span class="cf-court"><b>${r}</b>${suitSVG(sym)}</span>`;
+  else mid=`<span class="cf-pips">${(PIP_LAYOUT[r]||[]).map(([x,y])=>`<i style="left:${x}%;top:${y}%"${y>50?' class="flip"':''}>${suitSVG(sym)}</i>`).join('')}</span>`;
+  return idx('')+mid+idx(' br');
 }
 
 // ══════════════════════════════════════
@@ -371,7 +398,7 @@ const GAME = (() => {
     return{played,winner};
   }
 
-  function cardLabel(card){return`${dv(card.value)}${card.symbol}`;}
+  function cardLabel(card){return`${dv(card.value)}${suitSVG(card.symbol,'pip-suit')}`;}
 
   function renderScores(){
     const tb=document.getElementById('topbar');
@@ -475,7 +502,7 @@ const GAME = (() => {
           const div=document.createElement('div');
           div.className='card deal-in'+(card.colour==='red'?' red':'');
           div.dataset.cid=card.id;
-          div.innerHTML=`<div class="c-corner">${dv(card.value)}${card.symbol}</div><div class="c-suit">${card.symbol}</div><div class="c-bot">${dv(card.value)}${card.symbol}</div>`;
+          div.innerHTML=cardFaceHTML(card);
           div.addEventListener('click',()=>GAME.tapCard(card.id));
           grid.appendChild(div);
         });
@@ -495,7 +522,7 @@ const GAME = (() => {
           const div=document.createElement('div');
           div.className='card deal-in'+(card.colour==='red'?' red':'');
           div.dataset.cid=card.id;
-          div.innerHTML=`<div class="c-corner">${dv(card.value)}${card.symbol}</div><div class="c-suit">${card.symbol}</div><div class="c-bot">${dv(card.value)}${card.symbol}</div>`;
+          div.innerHTML=cardFaceHTML(card);
           div.addEventListener('click',()=>GAME.tapCard(card.id));
           fragment.appendChild(div);
         }
@@ -598,7 +625,7 @@ const GAME = (() => {
     const ca=document.getElementById('cards-area');if(ca)ca.scrollTop=0;
   }
 
-  function fanCardHTML(card,highlight){return`<div class="fan-card${card.colour==='red'?' red':''}${highlight?' fc-bonus':''}"><div class="fc-top">${dv(card.value)}</div><div class="fc-suit">${card.symbol}</div>${highlight?'<div class="fc-bonus-star">★</div>':''}</div>`;}
+  function fanCardHTML(card,highlight){return`<div class="fan-card${card.colour==='red'?' red':''}${highlight?' fc-bonus':''}"><div class="fc-top">${dv(card.value)}</div><div class="fc-suit">${suitSVG(card.symbol)}</div>${highlight?'<div class="fc-bonus-star">★</div>':''}</div>`;}
 
   function buildAllHandsHTML(roundResults){
     const statusMap={};roundResults.forEach(r=>{r.played.forEach(p=>{statusMap[`${p.playerId}-${r.round}`]=p.status;});});
@@ -1103,7 +1130,7 @@ const GAME = (() => {
         const _lp=_ls.map(c=>{
           const isRed=c.colour==='red';
           const isPair=_lc.filter(x=>x.value===c.value).length>=2;
-          return `<div style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:34px;height:48px;background:white;border-radius:6px;border:${isPair?'2px solid var(--gold)':'1.5px solid rgba(0,0,0,0.12)'};font-size:0.7rem;font-weight:900;color:${isRed?'#c81e1e':'#111'};gap:1px;flex-shrink:0"><span style="line-height:1">${c.value}</span><span style="font-size:1rem;line-height:1">${_ss[c.suit]||c.symbol}</span></div>`;
+          return `<div style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:34px;height:48px;background:white;border-radius:6px;border:${isPair?'2px solid var(--gold)':'1.5px solid rgba(0,0,0,0.12)'};font-size:0.7rem;font-weight:900;color:${isRed?'#c81e1e':'#111'};gap:1px;flex-shrink:0"><span style="line-height:1">${c.value}</span>${suitSVG(_ss[c.suit]||c.symbol,'mini-suit')}</div>`;
         }).join('');
         overlay.innerHTML=`
           <div style="background:linear-gradient(160deg,#1e3a28,#0e1a12);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:24px;width:min(380px,100%);text-align:center">
@@ -1140,7 +1167,7 @@ const GAME = (() => {
       const div=document.createElement('div');
       div.className='card deal-in'+(card.colour==='red'?' red':'');
       div.dataset.cid=card.id;
-      div.innerHTML=`<div class="c-corner">${dv(card.value)}${card.symbol}</div><div class="c-suit">${card.symbol}</div><div class="c-bot">${dv(card.value)}${card.symbol}</div>`;
+      div.innerHTML=cardFaceHTML(card);
       div.addEventListener('click',()=>GAME.tapCard(card.id));
       grid.appendChild(div);
       playTone('card');
@@ -2075,7 +2102,7 @@ const ONLINE = (() => {
       const div=document.createElement('div');
       div.className='card deal-in'+(card.colour==='red'?' red':'');
       div.dataset.cid=card.id;div.style.animationDelay=i*55+'ms';
-      div.innerHTML=`<div class="c-corner">${dv(card.value)}${card.symbol}</div><div class="c-suit">${card.symbol}</div><div class="c-bot">${dv(card.value)}${card.symbol}</div>`;
+      div.innerHTML=cardFaceHTML(card);
       div.addEventListener('click',()=>tapCard(card.id));
       grid.appendChild(div);
       playTone('card');
@@ -2105,7 +2132,7 @@ const ONLINE = (() => {
   }
 
   function dv(v){const D={'A':'A','K':'K','Q':'Q','J':'J','10':'10','9':'9','8':'8','7':'7','6':'6','5':'5','4':'4','3':'3','2':'2'};return D[v]||v;}
-  function cardLabel(card){return`${dv(card.value)}${card.symbol}`;}
+  function cardLabel(card){return`${dv(card.value)}${suitSVG(card.symbol,'pip-suit')}`;}
 
   function renderHands(){
     const area=document.getElementById('onlineHandsArea');if(!area)return;
@@ -2175,7 +2202,7 @@ const ONLINE = (() => {
       available.forEach((card,i)=>{
         const ex=grid.querySelector(`.card[data-cid="${card.id}"]`);
         if(ex&&!ex.classList.contains('removing')){ex.classList.remove('deal-in');frag.appendChild(ex);}
-        else{const div=document.createElement('div');div.className='card deal-in'+(card.colour==='red'?' red':'');div.dataset.cid=card.id;div.innerHTML=`<div class="c-corner">${dv(card.value)}${card.symbol}</div><div class="c-suit">${card.symbol}</div><div class="c-bot">${dv(card.value)}${card.symbol}</div>`;div.addEventListener('click',()=>tapCard(card.id));frag.appendChild(div);}
+        else{const div=document.createElement('div');div.className='card deal-in'+(card.colour==='red'?' red':'');div.dataset.cid=card.id;div.innerHTML=cardFaceHTML(card);div.addEventListener('click',()=>tapCard(card.id));frag.appendChild(div);}
       });
       grid.innerHTML='';grid.appendChild(frag);
     };
@@ -2307,7 +2334,7 @@ const ONLINE = (() => {
   }
 
   // ── Reveal (reuses shared evaluateHand, fanCardHTML, compareHands from GAME scope) ──
-  function fanCardHTML(card,highlight){return`<div class="fan-card${card.colour==='red'?' red':''}${highlight?' fc-bonus':''}"><div class="fc-top">${dv(card.value)}</div><div class="fc-suit">${card.symbol}</div>${highlight?'<div class="fc-bonus-star">★</div>':''}</div>`;}
+  function fanCardHTML(card,highlight){return`<div class="fan-card${card.colour==='red'?' red':''}${highlight?' fc-bonus':''}"><div class="fc-top">${dv(card.value)}</div><div class="fc-suit">${suitSVG(card.symbol)}</div>${highlight?'<div class="fc-bonus-star">★</div>':''}</div>`;}
 
   function buildPlayerCard(pData,showCards,showResult){
     const ev=evaluateHand(pData.cards||[]);
@@ -2844,7 +2871,7 @@ const ONLINE = (() => {
       const isPair=sorted.filter(x=>x.value===c.value).length>=2;
       return `<div style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:34px;height:48px;background:white;border-radius:6px;border:${isPair?'2px solid var(--gold)':'1.5px solid rgba(0,0,0,0.12)'};font-size:0.7rem;font-weight:900;color:${isRed?'#c81e1e':'#111'};gap:1px;flex-shrink:0">`
         +`<span style="line-height:1">${c.value}</span>`
-        +`<span style="font-size:1rem;line-height:1">${suitSymbol[c.suit]||c.symbol}</span>`
+        +`${suitSVG(suitSymbol[c.suit]||c.symbol,'mini-suit')}`
         +`</div>`;
     }).join('');
     overlay.innerHTML=`
