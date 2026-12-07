@@ -343,6 +343,7 @@ button { font-family: inherit; }
 .card .c-corner { font-size: clamp(1rem, 4.4vw, 1.25rem); font-weight: 800; letter-spacing: -0.02em; }
 .card .c-suit { font-size: clamp(1.7rem, 8vw, 2.3rem); }
 .card .c-bot { display: none; }
+.card .c-suit { flex: 1; display: flex; align-items: center; justify-content: center; padding-bottom: 8%; }
 @media (hover: hover) {
   .card:hover { transform: translateY(-3px); box-shadow: 0 14px 22px -10px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.07); }
 }
@@ -462,3 +463,100 @@ button { font-family: inherit; }
 /* Two-card hands (pairs) sit centred */
 .fan-card:nth-child(1):nth-last-child(2) { transform: translateX(-100%) rotate(-7deg); }
 .fan-card:nth-child(2):nth-last-child(1) { transform: translateX(0%) rotate(7deg); }
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE: tablets and desktops use the whole screen.
+   Replaces the old fixed phone-width column (crash.css, ≥600px).
+   Phones (<600px) are unchanged.
+══════════════════════════════════════════════════════════════ */
+@media (min-width: 600px) {
+  body { align-items: stretch; background: var(--bg); }
+  #homeScreen, #gameScreen, #scoreScreen, #onlineScreen {
+    max-width: none;
+    width: 100%;
+    box-shadow: none;
+    border-left: 0;
+    border-right: 0;
+    background:
+      radial-gradient(90% 60% at 50% 0%, rgba(40, 110, 68, 0.32), transparent 65%),
+      var(--bg);
+  }
+  #homeScreen {
+    background:
+      radial-gradient(70% 55% at 50% 22%, rgba(48, 128, 78, 0.45), transparent 70%),
+      linear-gradient(180deg, #10241a 0%, var(--bg) 55%, #060d09 100%);
+  }
+
+  /* Board: one centred play area. Card width follows the screen height
+     so the hand (two rows of seven) always fits above the play button. */
+  #gameScreen, #onlineScreen {
+    --board-max: 1100px;
+    --cardw: clamp(64px, min(calc((100dvh - 440px) / 2.85), calc((min(100vw, 1100px) - 100px) / 7)), 150px);
+  }
+  #topbar, #statusbar, #hands-area, #cards-area, #play-area,
+  #onlineContainer > * {
+    width: 100%;
+    max-width: var(--board-max);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #topbar, #onlineTopbar { gap: 10px; padding-top: 16px; }
+  .score-chip { padding: 10px 12px; }
+  .chip-name { font-size: 0.74rem; }
+  .chip-score { font-size: 2rem; }
+  #hands-area, #onlineHandsArea { gap: 10px; }
+  .hand-slot { min-height: 150px; padding: 10px; }
+  .hand-num { font-size: 0.72rem; }
+  .hand-type { font-size: 0.85rem; }
+  .hand-card-pip { font-size: 1.05rem; padding: 5px 8px; }
+
+  #cards-grid, #onlineCardsGrid {
+    grid-template-columns: repeat(7, var(--cardw));
+    justify-content: center;
+    gap: 10px;
+  }
+  .card { border-radius: calc(var(--cardw) * 0.12); padding: calc(var(--cardw) * 0.08); }
+  .card .c-corner { font-size: calc(var(--cardw) * 0.19); }
+  .card .c-suit { font-size: calc(var(--cardw) * 0.42); }
+  #play-area { display: flex; justify-content: center; }
+  #playBtn, #onlineSubmitBtn { max-width: 420px; }
+
+  /* Round reveal and deal summary use the full width too */
+  #revealOverlay > *, #onlineRevealOverlay > * { max-width: 1000px; width: 100%; margin-left: auto; margin-right: auto; }
+  #revealOverlay, #onlineRevealOverlay { align-items: stretch; padding-left: 24px; padding-right: 24px; }
+  .reveal-players-grid { grid-template-columns: repeat(4, 1fr); column-gap: 12px; }
+  .fan-cards { max-height: 84px; }
+  .fan-card { width: clamp(20px, 30cqi, 50px); border-radius: 7px; }
+  .fan-card .fc-top { font-size: clamp(0.58rem, 10cqi, 1.05rem); }
+  .fan-card .fc-suit { font-size: clamp(0.8rem, 15cqi, 1.6rem); }
+
+  /* Scoreboard: players in two columns */
+  #sbScreenHeader, #scoreContent > *, #sbLivePanel > * { max-width: 1000px; width: 100%; margin-left: auto; margin-right: auto; }
+  .sb-board { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+  /* Sheets get a little more room */
+  .sheet { width: min(480px, 100%); padding: 28px; }
+}
+
+/* Home: the three modes side by side on wider screens */
+@media (min-width: 768px) {
+  .home-hero { transform: scale(1.25); margin-bottom: 22px; }
+  .home-logo { font-size: 7rem; }
+  .home-sub { font-size: 0.9rem; }
+  .home-cards { grid-template-columns: repeat(3, 1fr); max-width: 920px; gap: 16px; margin-top: 40px; }
+  .home-cards .home-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px;
+    min-height: 170px;
+  }
+  .home-cards .home-tile-icon { width: 54px; height: 54px; border-radius: 16px; }
+  .home-cards .home-tile-svg { width: 28px; height: 28px; }
+  .home-cards .home-tile-label { font-size: 1.2rem; }
+  .home-cards .home-tile-desc { font-size: 0.9rem; }
+  .home-cards .home-tile-chev { position: absolute; top: 22px; right: 20px; }
+  .home-cards .home-tile { position: relative; }
+  /* The two scoreboard modes stay a pair */
+  .sb-mode-picker .home-cards { grid-template-columns: repeat(2, 1fr); max-width: 640px; }
+}
