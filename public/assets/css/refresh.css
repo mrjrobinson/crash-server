@@ -1,4 +1,4 @@
-/* Crash v2.0.10 */
+/* Crash v2.0.11 */
 /* ══════════════════════════════════════════════════════════════
    CRASH v2 — visual refresh
    Loaded after crash.css. Keeps the felt-green and gold identity,
@@ -669,7 +669,7 @@ body::before {
 }
 .reveal-player-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 64%;
   grid-template-rows: auto 1fr;
   column-gap: 10px;
   padding: 10px 12px;
@@ -686,13 +686,17 @@ body::before {
   min-height: 0;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
+  /* the hand area is a sized box; cards are sized from it explicitly,
+     so no browser has to work out a card's width from its height */
+  container-type: size;
 }
 .rv-card {
   position: relative;
   container-type: inline-size;
-  height: 100%;
-  max-height: 170px;
+  width: min(calc(100cqh * 0.71), calc((100cqw - 12px) / 3), 120px);
+  height: auto;
   aspect-ratio: 0.71;
   flex: none;
   overflow: hidden;
@@ -713,5 +717,5 @@ body::before {
   .reveal-player-card { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; padding: 12px 14px; }
   .rv-hand { grid-column: 1; grid-row: 3; justify-content: center; gap: 10px; margin-top: 6px; container-type: size; width: 100%; }
   /* as tall as the space allows, but never so wide that three overflow */
-  .rv-card { height: min(100cqh, calc((100cqw - 20px) / 3 / 0.71), 230px); max-height: none; border-radius: 10px; }
+  .rv-card { width: min(calc(100cqh * 0.71), calc((100cqw - 20px) / 3), 165px); border-radius: 10px; }
 }
