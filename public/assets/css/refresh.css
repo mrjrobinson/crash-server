@@ -1,4 +1,4 @@
-/* Crash v2.0.8 */
+/* Crash v2.0.9 */
 /* ══════════════════════════════════════════════════════════════
    CRASH v2 — visual refresh
    Loaded after crash.css. Keeps the felt-green and gold identity,
@@ -79,43 +79,10 @@ button { font-family: inherit; }
   box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   transform-origin: 50% 120%;
 }
-/* thin inner frame, like a printed card face */
-.hero-card::before {
-  content: "";
-  position: absolute;
-  inset: 7px 15px;
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  opacity: 0.18;
-}
-.hero-card.red { color: #c8202a; }
+/* Faces use the same builder and styles as the in-game cards */
+.hero-card { container-type: inline-size; font-family: Georgia, 'Times New Roman', serif; }
 .hero-card svg { display: block; fill: currentColor; }
-.hc-idx {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 13px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  font: 700 0.82rem/0.9 Georgia, 'Times New Roman', serif;
-  z-index: 1;
-}
-.hc-idx svg { width: 9px; height: 9px; }
-.hc-idx.br { top: auto; left: auto; bottom: 4px; right: 4px; transform: rotate(180deg); }
-.hc-pips {
-  position: absolute;
-  inset: 12px 17px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-}
-.hc-pips.n1 { justify-content: center; }
-.hc-pips.n1 svg { width: 30px; height: 30px; }
-.hc-pip svg { width: 14px; height: 14px; }
-.hc-pips .hc-pip:last-child:not(:first-child) { transform: rotate(180deg); }
+.hero-card.red { color: #c8202a; }
 .hero-card.c1 { transform: rotate(-18deg) translateX(-20px); }
 .hero-card.c2 { transform: rotate(0deg) translateY(-6px); z-index: 1; }
 .hero-card.c3 { transform: rotate(18deg) translateX(20px); }
