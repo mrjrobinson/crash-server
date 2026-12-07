@@ -1,3 +1,4 @@
+// Crash v2.0.1
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -3335,10 +3336,12 @@ if (document.readyState === 'loading') {
         btn.classList.add('hidden');
       });
     } else if (isIOS) {
-      // iOS: show instructions tooltip
+      // iOS: toggle a single instructions tooltip
+      const existing = btn.parentElement.querySelector('.install-tip');
+      if (existing) { existing.remove(); return; }
       const tip = document.createElement('div');
       tip.className = 'install-tip';
-      tip.innerHTML = `Tap the <strong>Share</strong> button <span style="font-size:1.4em;vertical-align:middle">⎙</span> then choose <strong>"Add to Home Screen"</strong>`;
+      tip.innerHTML = `Tap the <strong>Share</strong> button <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-label="Share"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> then choose <strong>"Add to Home Screen"</strong>`;
       tip.addEventListener('click', () => tip.remove());
       btn.insertAdjacentElement('afterend', tip);
       setTimeout(() => tip.remove(), 6000);
