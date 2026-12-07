@@ -1,4 +1,4 @@
-/* Crash v2.0.5 */
+/* Crash v2.0.6 */
 /* ══════════════════════════════════════════════════════════════
    CRASH v2 — visual refresh
    Loaded after crash.css. Keeps the felt-green and gold identity,
@@ -629,3 +629,58 @@ body::before {
 #gameScreen, #onlineScreen, #scoreScreen {
   padding-top: calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 22px) + 4px);
 }
+
+/* ── Playing card faces ─────────────────────────────────────────
+   Corner indices top-left and bottom-right, pips laid out as on a real
+   deck, a framed letter for court cards. Sized in cqi (1% of the card's
+   width) so the same face works at every card size. */
+.card {
+  container-type: inline-size;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.card::before { content: none; }
+.card svg { display: block; fill: currentColor; }
+.cf-idx {
+  position: absolute;
+  top: 4cqi;
+  left: 2cqi;
+  width: 19cqi;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqi;
+  pointer-events: none;
+}
+.cf-idx b { font-weight: 700; font-size: 23cqi; line-height: 0.9; letter-spacing: -0.06em; }
+.cf-idx svg { width: 14cqi; height: 14cqi; }
+.cf-idx.ten b { font-size: 19cqi; letter-spacing: -0.1em; margin-left: -0.1em; }
+.cf-idx.br { top: auto; left: auto; bottom: 4cqi; right: 2cqi; transform: rotate(180deg); }
+.cf-pips { position: absolute; inset: 15cqi 32cqi; pointer-events: none; }
+.cf-pips i { position: absolute; width: 17cqi; height: 17cqi; transform: translate(-50%, -50%); }
+.cf-pips i.flip { transform: translate(-50%, -50%) rotate(180deg); }
+.cf-pips i svg { width: 100%; height: 100%; }
+.cf-ace { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.cf-ace svg { width: 46cqi; height: 46cqi; }
+.cf-court {
+  position: absolute;
+  inset: 15cqi 24cqi;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqi;
+  border-radius: 4cqi;
+  background: linear-gradient(180deg, rgba(212, 170, 60, 0.16), rgba(212, 170, 60, 0.05));
+  box-shadow: inset 0 0 0 1px rgba(170, 130, 40, 0.35);
+  pointer-events: none;
+}
+.cf-court b { font-weight: 700; font-size: 34cqi; line-height: 0.85; }
+.cf-court svg { width: 20cqi; height: 20cqi; }
+
+/* Drawn suits elsewhere (no emoji on iOS) */
+.fan-card .fc-suit svg { width: 1em; height: 1em; display: block; margin: 0 auto; fill: currentColor; }
+.pip-suit { display: inline-block; width: 0.85em; height: 0.85em; vertical-align: -0.08em; margin-left: 1px; fill: currentColor; }
+.mini-suit { display: block; width: 1rem; height: 1rem; fill: currentColor; }
