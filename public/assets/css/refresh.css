@@ -1,4 +1,4 @@
-/* Crash v2.0.2 */
+/* Crash v2.0.3 */
 /* ══════════════════════════════════════════════════════════════
    CRASH v2 — visual refresh
    Loaded after crash.css. Keeps the felt-green and gold identity,
@@ -588,3 +588,14 @@ body::before {
   pointer-events: none;
 }
 #gameScreen, #onlineScreen, #scoreScreen { padding-top: calc(env(safe-area-inset-top) + 4px); }
+
+/* ── Clear Safari's status-bar blur ──
+   iOS Safari's soft blur reaches a little below the status bar, so on
+   devices with a notch or Dynamic Island push top content further down.
+   min(inset, Npx) is 0 on devices without a notch, so nothing changes there. */
+#revealOverlay > .reveal-header, #onlineRevealOverlay > .reveal-header {
+  padding-top: calc(10px + env(safe-area-inset-top) + min(env(safe-area-inset-top), 34px));
+}
+#gameScreen, #onlineScreen, #scoreScreen {
+  padding-top: calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 22px) + 4px);
+}
