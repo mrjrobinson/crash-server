@@ -432,3 +432,33 @@ button { font-family: inherit; }
   border-radius: 12px !important;
 }
 #onlineNameInput:focus, #onlineCodeInput:focus { border-color: rgba(246, 203, 75, 0.6) !important; box-shadow: var(--ring); }
+
+/* ── Fanned mini cards (round results, deal summary) ─────────
+   Size the fan from the width of its box, so three cards always
+   stay inside a round's tile, however narrow the screen. */
+.fan-cards {
+  container-type: inline-size;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.85;
+  max-height: 52px;
+}
+.fan-card {
+  width: clamp(20px, 30cqi, 32px);
+  height: auto;
+  aspect-ratio: 32 / 46;
+  top: 3px;
+  padding: 2px;
+  gap: 1px;
+  border-radius: 5px;
+  border-width: 1px;
+}
+.fan-card .fc-top { font-size: clamp(0.58rem, 10cqi, 0.75rem); }
+.fan-card .fc-suit { font-size: clamp(0.8rem, 15cqi, 1.1rem); }
+/* Positions are relative to the card's own width, so the fan shrinks with it */
+.fan-card:nth-child(1) { margin-left: 0; transform: translateX(-148%) rotate(-12deg); }
+.fan-card:nth-child(2) { margin-left: 0; transform: translateX(-50%); }
+.fan-card:nth-child(3) { margin-left: 0; transform: translateX(48%) rotate(12deg); }
+/* Two-card hands (pairs) sit centred */
+.fan-card:nth-child(1):nth-last-child(2) { transform: translateX(-100%) rotate(-7deg); }
+.fan-card:nth-child(2):nth-last-child(1) { transform: translateX(0%) rotate(7deg); }
