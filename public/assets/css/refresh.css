@@ -1,4 +1,4 @@
-/* Crash v2.0.3 */
+/* Crash v2.0.5 */
 /* ══════════════════════════════════════════════════════════════
    CRASH v2 — visual refresh
    Loaded after crash.css. Keeps the felt-green and gold identity,
@@ -62,33 +62,63 @@ button { font-family: inherit; }
 
 .home-hero {
   position: relative;
-  width: 150px;
-  height: 92px;
-  margin-bottom: 6px;
+  width: 170px;
+  height: 96px;
+  margin-bottom: 18px;
 }
 .hero-card {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 58px;
-  height: 82px;
-  margin-left: -29px;
-  border-radius: 9px;
-  background: linear-gradient(160deg, #ffffff, #eef0ea);
-  color: #15181a;
-  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-  font: 800 1.05rem/1 'DM Sans', sans-serif;
-  padding: 7px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  width: 62px;
+  height: 87px;
+  margin-left: -31px;
+  border-radius: 7px;
+  background: linear-gradient(165deg, #ffffff 0%, #f7f6f1 60%, #ecebe4 100%);
+  color: #16181b;
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   transform-origin: 50% 120%;
 }
-.hero-card i { font-style: normal; font-size: 0.95rem; }
-.hero-card.red { color: #d02626; }
-.hero-card.c1 { transform: rotate(-16deg) translateX(-6px); }
+/* thin inner frame, like a printed card face */
+.hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px 15px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.18;
+}
+.hero-card.red { color: #c8202a; }
+.hero-card svg { display: block; fill: currentColor; }
+.hc-idx {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font: 700 0.82rem/0.9 Georgia, 'Times New Roman', serif;
+  z-index: 1;
+}
+.hc-idx svg { width: 9px; height: 9px; }
+.hc-idx.br { top: auto; left: auto; bottom: 4px; right: 4px; transform: rotate(180deg); }
+.hc-pips {
+  position: absolute;
+  inset: 12px 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.hc-pips.n1 { justify-content: center; }
+.hc-pips.n1 svg { width: 30px; height: 30px; }
+.hc-pip svg { width: 14px; height: 14px; }
+.hc-pips .hc-pip:last-child:not(:first-child) { transform: rotate(180deg); }
+.hero-card.c1 { transform: rotate(-18deg) translateX(-20px); }
 .hero-card.c2 { transform: rotate(0deg) translateY(-6px); z-index: 1; }
-.hero-card.c3 { transform: rotate(16deg) translateX(6px); }
+.hero-card.c3 { transform: rotate(18deg) translateX(20px); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-card { animation: heroDeal 0.7s var(--ease) both; }
   .hero-card.c2 { animation-delay: 0.08s; }
@@ -541,7 +571,7 @@ button { font-family: inherit; }
 
 /* Home: the three modes side by side on wider screens */
 @media (min-width: 768px) {
-  .home-hero { transform: scale(1.25); margin-bottom: 22px; }
+  .home-hero { transform: scale(1.25); margin-bottom: 34px; }
   .home-logo { font-size: 7rem; }
   .home-sub { font-size: 0.9rem; }
   .home-cards { grid-template-columns: repeat(3, 1fr); max-width: 920px; gap: 16px; margin-top: 40px; }
