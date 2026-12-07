@@ -1,3 +1,4 @@
+// Crash v2.0.1
 // Crash service worker: makes the app installable and lets local play and the
 // scoreboard work offline. Pages and code are fetched network-first, so players
 // always get the latest version when online; the cache is only a fallback.
