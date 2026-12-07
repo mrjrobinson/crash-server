@@ -1,4 +1,4 @@
-// Crash v2.0.6
+// Crash v2.0.7
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -58,7 +58,7 @@ function cardFaceHTML(card){
   let mid;
   if(r==='A') mid=`<span class="cf-ace">${suitSVG(sym)}</span>`;
   else if(r==='J'||r==='Q'||r==='K') mid=`<span class="cf-court"><b>${r}</b>${suitSVG(sym)}</span>`;
-  else mid=`<span class="cf-pips">${(PIP_LAYOUT[r]||[]).map(([x,y])=>`<i style="left:${x}%;top:${y}%"${y>50?' class="flip"':''}>${suitSVG(sym)}</i>`).join('')}</span>`;
+  else mid=`<span class="cf-pips n${r}">${(PIP_LAYOUT[r]||[]).map(([x,y])=>`<i style="left:${x}%;top:${y}%"${y>50?' class="flip"':''}>${suitSVG(sym)}</i>`).join('')}</span>`;
   return idx('')+mid+idx(' br');
 }
 
