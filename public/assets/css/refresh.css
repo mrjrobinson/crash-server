@@ -1,4 +1,4 @@
-/* Crash v2.0.1 */
+/* Crash v2.0.2 */
 /* ══════════════════════════════════════════════════════════════
    CRASH v2 — visual refresh
    Loaded after crash.css. Keeps the felt-green and gold identity,
@@ -573,3 +573,18 @@ button { font-family: inherit; }
 }
 #revealNextBtn { min-height: 40px; }
 #endOverlay, #gameMenuOverlay, #onlineWaitingOverlay { padding-top: env(safe-area-inset-top); }
+
+/* ── Solid strip behind the status bar ──
+   Newer iOS Safari adds a soft blur under the status bar that smears whatever
+   sits just below it (the score chips). A solid, fixed bar at the top edge
+   makes Safari use a crisp edge in that colour instead. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 200;
+  pointer-events: none;
+}
+#gameScreen, #onlineScreen, #scoreScreen { padding-top: calc(env(safe-area-inset-top) + 4px); }
