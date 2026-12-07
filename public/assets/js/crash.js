@@ -1,4 +1,4 @@
-// Crash v2.0.7
+// Crash v2.0.10
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -61,6 +61,9 @@ function cardFaceHTML(card){
   else mid=`<span class="cf-pips n${r}">${(PIP_LAYOUT[r]||[]).map(([x,y])=>`<i style="left:${x}%;top:${y}%"${y>50?' class="flip"':''}>${suitSVG(sym)}</i>`).join('')}</span>`;
   return idx('')+mid+idx(' br');
 }
+
+// Full card face for the round-by-round reveal
+function revealCardHTML(card,bonus){return`<div class="rv-card${card.colour==='red'?' red':''}${bonus?' rv-bonus':''}">${cardFaceHTML(card)}</div>`;}
 
 // ══════════════════════════════════════
 // SHARED TOAST
@@ -679,7 +682,7 @@ const GAME = (() => {
     const handType=showCards?(ev?ev.kind:'No hand'):'…';
     const handTypeCls=showCards?(ev?'rpc-hand-type':'rpc-hand-type rht-none'):'rpc-hand-type rht-none';
     const cards=showCards&&pData.cards&&pData.cards.length>0
-      ?`<div class="fan-cards" style="margin-top:6px">${pData.cards.map(c=>fanCardHTML(c)).join('')}</div>`
+      ?`<div class="rv-hand">${pData.cards.map(c=>revealCardHTML(c)).join('')}</div>`
       :'';
     return`<div class="reveal-player-card ${statusCls}" id="rpc_${pData.playerId}">
       <div class="rpc-name"><span>${pData.player}</span>${badge}</div>
@@ -2343,7 +2346,7 @@ const ONLINE = (() => {
     const handType=showCards?(ev?ev.kind:'No hand'):'…';
     const htCls=showCards?(ev?'rpc-hand-type':'rpc-hand-type rht-none'):'rpc-hand-type rht-none';
     const _bval=showCards&&pData.fourOfAKindValue&&pData.bonusApplied?pData.fourOfAKindValue:null;
-    const cards=showCards&&pData.cards&&pData.cards.length>0?`<div class="fan-cards" style="margin-top:5px">${pData.cards.map(c=>fanCardHTML(c,_bval&&pData.cards.filter(x=>x.value===_bval).length===1&&c.value===_bval)).join('')}</div>`:'';
+    const cards=showCards&&pData.cards&&pData.cards.length>0?`<div class="rv-hand">${pData.cards.map(c=>revealCardHTML(c,_bval&&pData.cards.filter(x=>x.value===_bval).length===1&&c.value===_bval)).join('')}</div>`:'';
     return`<div class="reveal-player-card ${statusCls}" id="orpc_${pData.playerId}"><div class="rpc-name"><span>${pData.player}</span>${badge}</div><div class="${htCls}">${handType}</div>${cards}</div>`;
   }
 

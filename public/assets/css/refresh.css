@@ -1,4 +1,4 @@
-/* Crash v2.0.9 */
+/* Crash v2.0.10 */
 /* ══════════════════════════════════════════════════════════════
    CRASH v2 — visual refresh
    Loaded after crash.css. Keeps the felt-green and gold identity,
@@ -655,3 +655,63 @@ body::before {
 .fan-card .fc-suit svg { width: 1em; height: 1em; display: block; margin: 0 auto; fill: currentColor; }
 .pip-suit { display: inline-block; width: 0.85em; height: 0.85em; vertical-align: -0.08em; margin-left: 1px; fill: currentColor; }
 .mini-suit { display: block; width: 1rem; height: 1rem; fill: currentColor; }
+
+/* ── Round-by-round reveal fills the screen ─────────────────────
+   The player panels share the free height and show full card faces,
+   sized to whatever room is left. */
+#revealBody { flex: 1 0 auto; display: flex; flex-direction: column; }
+.reveal-players-grid:not(:empty) {
+  flex: 1 0 auto;
+  grid-template-columns: 1fr;
+  grid-auto-rows: minmax(112px, 1fr);
+  row-gap: 8px;
+  margin-bottom: 4px;
+}
+.reveal-player-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  min-height: 0;
+}
+.reveal-player-card .rpc-name { grid-column: 1; font-size: 0.74rem; }
+.reveal-player-card .rpc-hand-type { grid-column: 1; align-self: start; font-size: 1rem; line-height: 1.2; }
+.reveal-player-card .rpc-name { flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+.rv-hand {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rv-card {
+  position: relative;
+  container-type: inline-size;
+  height: 100%;
+  max-height: 170px;
+  aspect-ratio: 0.71;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(165deg, #ffffff 0%, #f6f6f1 100%);
+  color: #17191b;
+  font-family: Georgia, 'Times New Roman', serif;
+  box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.07);
+}
+.rv-card.red { color: #d02626; }
+.rv-card svg { display: block; fill: currentColor; }
+.rv-card.rv-bonus { box-shadow: 0 0 0 2px var(--gold), 0 8px 16px -8px rgba(0, 0, 0, 0.7); }
+.rpc-ignored .rv-card { filter: grayscale(0.6); }
+
+/* Tablets and desktop: two by two, cards under the name */
+@media (min-width: 600px) {
+  .reveal-players-grid:not(:empty) { grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 12px; grid-auto-rows: minmax(170px, 1fr); }
+  .reveal-player-card { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; padding: 12px 14px; }
+  .rv-hand { grid-column: 1; grid-row: 3; justify-content: center; gap: 10px; margin-top: 6px; container-type: size; width: 100%; }
+  /* as tall as the space allows, but never so wide that three overflow */
+  .rv-card { height: min(100cqh, calc((100cqw - 20px) / 3 / 0.71), 230px); max-height: none; border-radius: 10px; }
+}
