@@ -1,4 +1,4 @@
-// Crash v2.1.3
+// Crash v2.1.6
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -1038,7 +1038,7 @@ const GAME = (() => {
       const winBanner=gameWinner?`<div class="win-banner">
         <div class="win-banner-name">${gameWinner.name}</div>
         <div class="win-banner-detail">${winningRound?`Won on round ${winningRound} of this deal`:'Wins the game'} · Final score: ${gameWinner.score}</div>
-        <div class="win-banner-scores">${STATE.players.map(p=>`<span class="wbs${p.id===gameWinner.id?' wbs-winner':''}">${p.name}: ${p.score}</span>`).join('')}</div>
+        <div class="win-banner-scores">${STATE.players.map(p=>`<span class="wbs${p.id===gameWinner.id?' wbs-winner':''}"><span class="wbs-name">${p.name}</span><b class="wbs-pts">${p.score}</b></span>`).join('')}</div>
       </div>`:'';
       header.textContent=gameWinner?'🏆 Game Over':'Deal Complete';
       sub.textContent=gameWinner?gameMsg:`Carry into next deal: ${STATE.carryPoints}`;
@@ -2338,7 +2338,7 @@ const ONLINE = (() => {
     if(btn){btn.disabled=true;btn.textContent='Submitted ✓';}
     socket.emit('submit_hands',{hands:G.myHands});
     const wg=document.getElementById('onlineWaitingGrid');
-    if(wg)wg.innerHTML=G.players.map(p=>`<div class="wait-chip${p.id===G.myId?' submitted':''}" id="owchip_${p.id}"><div class="wait-chip-name">${p.name}</div><div class="wait-chip-score">${p.score??0} pt${(p.score??0)===1?'':'s'}</div><div class="wait-chip-status">${p.id===G.myId?'Ready ✓':'Waiting…'}</div></div>`).join('');
+    if(wg)wg.innerHTML=G.players.map(p=>`<div class="wait-chip${p.id===G.myId?' submitted':''}" id="owchip_${p.id}"><div class="wait-chip-name">${p.name}</div><div class="wait-chip-score" title="${p.score??0} point${(p.score??0)===1?'':'s'}">${p.score??0}</div><div class="wait-chip-status">${p.id===G.myId?'Ready ✓':'Waiting…'}</div></div>`).join('');
     renderPlayerStatus([]);
     const _woa=document.getElementById('onlineWaitingOverlay');if(_woa){_woa.classList.remove('hidden');_woa.style.display='flex';}
   }
@@ -2563,7 +2563,7 @@ const ONLINE = (() => {
       _showOnlineFinalContent();
     }
     function _showOnlineFinalContent(){
-      const winBanner=gameWinner?`<div class="win-banner"><div class="win-banner-name">${gameWinner.name}</div><div class="win-banner-detail">${winningRound?`Won on round ${winningRound}`:'Wins the game'} · Score: ${gameWinner.score}</div><div class="win-banner-scores">${scores.map(s=>`<span class="wbs${s.id===gameWinner.id?' wbs-winner':''}">${s.name}: ${s.score}</span>`).join('')}</div></div>`:'';
+      const winBanner=gameWinner?`<div class="win-banner"><div class="win-banner-name">${gameWinner.name}</div><div class="win-banner-detail">${winningRound?`Won on round ${winningRound}`:'Wins the game'} · Score: ${gameWinner.score}</div><div class="win-banner-scores">${scores.map(s=>`<span class="wbs${s.id===gameWinner.id?' wbs-winner':''}"><span class="wbs-name">${s.name}</span><b class="wbs-pts">${s.score}</b></span>`).join('')}</div></div>`:'';
       document.getElementById('oRevealTitle').textContent=gameWinner?'🏆 Game Over':'Deal Complete';
       document.getElementById('oRevealSub').textContent=gameWinner?gameMsg:'';
       // Build all hands summary
