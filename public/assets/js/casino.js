@@ -1,4 +1,4 @@
-// Crash v2.1.5
+// Crash v2.1.6
 // Lively touches for the casino table theme (casino.css).
 // Watches the page for what the game already does — a card placed, a
 // score changing, a round won, a game won — and adds chip stacks, card
@@ -87,9 +87,10 @@
     // The coin rises as the stack grows, so the badge keeps its height
     el.style.marginTop = `${2 + (5 - layers) * step}px`;
     }
-    const chipEl = el.closest('.score-chip, .rscore-chip');
-    const nameEl = chipEl && chipEl.querySelector('.chip-name, .rscore-name');
-    const key = (el.id || '') + '|' + (nameEl ? nameEl.textContent : '');
+    const chipEl = el.closest('.score-chip, .rscore-chip, .rsb-chip, .wait-chip, .sb-card, .lsb-row, [data-pid], .wbs');
+    const nameEl = chipEl && chipEl.querySelector('.chip-name, .rscore-name, .rsb-name, .wait-chip-name, .lsb-name, .wbs-name');
+    const inp = chipEl && chipEl.querySelector('.sb-name-input');
+    const key = el.className.split(' ')[0] + '|' + (el.id || '') + '|' + (nameEl ? nameEl.textContent : inp ? inp.value : '');
     const prev = lastScore.get(key);
     lastScore.set(key, score);
     if (!reduced && prev !== undefined && prev !== score && !isNew) {
@@ -99,8 +100,8 @@
     }
   }
   function refreshChips(root, isNew) {
-    (root.querySelectorAll ? root : document).querySelectorAll('.chip-score, .rscore-val').forEach(el => stackChip(el, isNew));
-    if (root.matches && root.matches('.chip-score, .rscore-val')) stackChip(root, isNew);
+    (root.querySelectorAll ? root : document).querySelectorAll('.chip-score, .rscore-val, .rsb-score, .wait-chip-score, .lsb-score, .sb-points, .wbs-pts').forEach(el => stackChip(el, isNew));
+    if (root.matches && root.matches('.chip-score, .rscore-val, .rsb-score, .wait-chip-score, .lsb-score, .sb-points, .wbs-pts')) stackChip(root, isNew);
   }
 
   // ── Fresh deals: turn the face-down cards over one by one ──
@@ -171,7 +172,7 @@
         continue;
       }
       if (m.type === 'characterData') {
-        const el = t.parentElement && t.parentElement.closest('.chip-score, .rscore-val');
+        const el = t.parentElement && t.parentElement.closest('.chip-score, .rscore-val, .rsb-score, .wait-chip-score, .lsb-score, .sb-points, .wbs-pts');
         if (el) stackChip(el, false);
         continue;
       }
@@ -182,7 +183,7 @@
         if (w && !sbWinner) { burstFrom(w, 22); shower(); }
         sbWinner = !!w;
       }
-      if (t.matches && t.matches('.chip-score, .rscore-val')) { stackChip(t, false); continue; }
+      if (t.matches && t.matches('.chip-score, .rscore-val, .rsb-score, .wait-chip-score, .lsb-score, .sb-points, .wbs-pts')) { stackChip(t, false); continue; }
       for (const node of m.addedNodes) {
         if (node.nodeType !== 1) continue;
         refreshChips(node, true);

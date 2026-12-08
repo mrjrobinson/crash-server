@@ -1,4 +1,4 @@
-/* Crash v2.1.5 */
+/* Crash v2.1.6 */
 /* ══════════════════════════════════════════════════════════════
    CRASH — "Vegas table" theme
    Loaded after refresh.css. Rich green felt under warm table
@@ -28,7 +28,9 @@
   --panel-felt: linear-gradient(180deg, rgba(10, 60, 33, 0.92), rgba(5, 36, 19, 0.94));
   --gold-line: rgba(246, 203, 75, 0.42);
   --gold-line-soft: rgba(246, 203, 75, 0.22);
-  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* The felt used to carry a tiled noise texture; on iPhone and iPad the tile
+     seams showed as a faint grid, so the felt is now smooth. */
+  --noise: linear-gradient(transparent, transparent);
   /* The table: a warm pool of light over felt, darker towards the rail */
   --table:
     radial-gradient(ellipse 85% 60% at 50% 32%, rgba(255, 214, 140, 0.13), transparent 70%),
@@ -306,7 +308,7 @@ body::before { background: var(--felt-edge); }
   box-shadow: 0 0 18px -6px rgba(246, 203, 75, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 .chip-name { color: #f3e2b0 !important; font-weight: 800; }
-.chip-score, .rscore-val {
+.chip-score, .rscore-val, .rsb-score, .wait-chip-score, .lsb-score, .sb-points, .wbs-pts {
   --chip: #b3122a;
   --chip-dark: #6e0a19;
   --edge: #f4efe2;
@@ -327,8 +329,8 @@ body::before { background: var(--felt-edge); }
     repeating-conic-gradient(from 11deg, var(--chip) 0 22.5deg, var(--edge) 22.5deg 45deg);
   box-shadow: var(--stack, 0 2px 0 rgba(0, 0, 0, 0.35)), 0 3px 6px rgba(0, 0, 0, 0.4);
 }
-.score-chip.you .chip-score, .rscore-chip.you .rscore-val { --chip: #13202a; --chip-dark: #b9791a; --edge: var(--gold); color: var(--gold) !important; }
-.chip-score.leading, .score-chip.winner-top .chip-score { --chip: #c98d12; --chip-dark: #7a5208; --edge: #fff2c0; color: #2a1a00 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.score-chip.you .chip-score, .rscore-chip.you .rscore-val, .rsb-you .rsb-score, .wait-chip.submitted .wait-chip-score { --chip: #13202a; --chip-dark: #b9791a; --edge: var(--gold); color: var(--gold) !important; }
+.chip-score.leading, .score-chip.winner-top .chip-score, .rsb-lead .rsb-score, .rsb-winner .rsb-score, .sb-winner .sb-points, .wbs-winner .wbs-pts { --chip: #c98d12; --chip-dark: #7a5208; --edge: #fff2c0; color: #2a1a00 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
 .chip-pop { animation: chipPop 0.5s var(--ease); }
 @keyframes chipPop {
   0% { transform: scale(1); }
@@ -582,17 +584,10 @@ body::before { background: var(--felt-edge); }
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 12px 24px -16px rgba(0, 0, 0, 0.9) !important;
 }
 .sb-card.sb-winner { border-color: var(--gold) !important; box-shadow: 0 0 30px -6px rgba(246, 203, 75, 0.6) !important; }
-.sb-points {
-  background: var(--gold-metal);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent;
-}
 .sb-name-input { color: #fff3d0 !important; }
 .sb-dealer-badge { background: var(--gold-metal) !important; color: var(--gold-ink) !important; }
 /* − and + are red and green chips */
-.sb-step-btn {
+.sb-step-btn, .lsb-step:not(.hidden) {
   --chip: #1a7a46;
   border: 0 !important;
   color: #fff !important;
@@ -603,7 +598,7 @@ body::before { background: var(--felt-edge); }
     var(--chip) !important;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.35), inset 0 0 0 5px var(--chip), inset 0 0 0 6px rgba(255, 255, 255, 0.5) !important;
 }
-.sb-stepper .sb-step-btn:first-child { --chip: var(--red); }
+.sb-stepper .sb-step-btn:first-child, .lsb-score-wrap .lsb-step:first-child { --chip: var(--red); }
 .sb-step-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important; }
 .sb-menu-panel {
   background: linear-gradient(180deg, #11603a, #06301b) !important;
@@ -806,4 +801,22 @@ body::before { background: var(--felt-edge); }
 
   /* Pop-up sheets stay clear of the rail on short screens */
   .overlay, .htp-overlay, .fh-backdrop { padding: calc(var(--edge-t) + 16px) calc(var(--edge-r) + 16px) calc(var(--edge-b) + 16px) calc(var(--edge-l) + 16px) !important; }
+}
+
+/* ── Points are chips everywhere ──────────────────────────────
+   The deal summary, waiting screen, win banner and both scoreboards use the
+   same chip badge (with its growing stack) as the board and the reveal. */
+.rsb-score { font-size: 1.05rem !important; margin: 3px auto 0; }
+.wait-chip-score { font-size: 1.15rem !important; margin-left: auto; margin-right: auto; }
+.wait-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px !important; }
+.lsb-score { font-size: 1.35rem !important; min-width: 0 !important; margin-left: 6px; margin-right: 6px; }
+.sb-score-wrap { display: flex; flex-direction: column; align-items: center; }
+.sb-points { font-size: 1.45rem !important; }
+.sb-target { margin-top: 3px; }
+.wbs { display: inline-flex !important; align-items: center; gap: 6px; }
+.wbs-pts { display: inline-grid !important; font-size: 0.85rem !important; margin: 0 0 var(--stack-h, 0px) !important; }
+.wbs-winner { background: rgba(246, 203, 75, 0.16) !important; color: #fff3d0 !important; }
+@media (min-width: 600px) {
+  .rsb-score { font-size: 1.3rem !important; }
+  .sb-points { font-size: 1.8rem !important; }
 }
