@@ -1,4 +1,4 @@
-/* Crash v2.1.4 */
+/* Crash v2.1.5 */
 /* ══════════════════════════════════════════════════════════════
    CRASH — "Vegas table" theme
    Loaded after refresh.css. Rich green felt under warm table
@@ -61,7 +61,6 @@ body::before { background: var(--felt-edge); }
       inset 0 0 0 1px rgba(246, 203, 75, 0.55),
       inset 0 0 0 3px rgba(0, 0, 0, 0.45),
       inset 0 0 40px 8px rgba(0, 0, 0, 0.55);
-    border-image: linear-gradient(180deg, #5a2c14, #2b1108 50%, #1a0904) 1;
   }
 }
 
@@ -653,7 +652,7 @@ body::before { background: var(--felt-edge); }
 /* Board cards size from the height left once the rail and padding are taken */
 @media (min-width: 768px) {
   #gameScreen, #onlineScreen {
-    --cardw: clamp(64px, min(calc((100dvh - 440px - 2 * var(--rail-w) - 22px) / 2.85), calc((min(100vw, 1100px) - 100px) / 7)), 150px);
+    --cardw: clamp(64px, min(calc((100dvh - 440px - 2 * var(--rail-w) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px) / 2.85), calc((min(100vw, 1100px) - 100px) / 7)), 150px);
   }
 }
 
@@ -662,7 +661,7 @@ body::before { background: var(--felt-edge); }
 @media (min-width: 1500px) and (min-height: 950px) {
   #gameScreen, #onlineScreen {
     --board-max: 1320px;
-    --cardw: clamp(64px, min(calc((100dvh - 470px - 2 * var(--rail-w) - 22px) / 2.75), calc((min(100vw, 1320px) - 100px) / 7)), 185px);
+    --cardw: clamp(64px, min(calc((100dvh - 470px - 2 * var(--rail-w) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px) / 2.75), calc((min(100vw, 1320px) - 100px) / 7)), 185px);
   }
   .hand-slot { min-height: 170px; }
   .home-cards { max-width: 1080px; }
@@ -671,7 +670,7 @@ body::before { background: var(--felt-edge); }
   html { font-size: 19px; }
   #gameScreen, #onlineScreen {
     --board-max: 1560px;
-    --cardw: clamp(64px, min(calc((100dvh - 520px - 2 * var(--rail-w) - 22px) / 2.7), calc((min(100vw, 1560px) - 100px) / 7)), 220px);
+    --cardw: clamp(64px, min(calc((100dvh - 520px - 2 * var(--rail-w) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px) / 2.7), calc((min(100vw, 1560px) - 100px) / 7)), 220px);
   }
   #revealOverlay > *, #onlineRevealOverlay > * { max-width: 1300px !important; }
 }
@@ -747,20 +746,38 @@ body::before { background: var(--felt-edge); }
 @media (min-width: 768px) and (max-height: 520px) { :root { --rail-w: 6px; } }
 
 @media (min-width: 768px) {
-  #homeScreen, #gameScreen, #onlineScreen, #scoreScreen {
-    padding-left: var(--rail-w) !important;
-    padding-right: var(--rail-w) !important;
+  /* Safe areas (status bar, home indicator, notch) on top of the rail */
+  :root {
+    --edge-t: calc(var(--rail-w) + env(safe-area-inset-top));
+    --edge-b: calc(var(--rail-w) + env(safe-area-inset-bottom));
+    --edge-l: calc(var(--rail-w) + env(safe-area-inset-left));
+    --edge-r: calc(var(--rail-w) + env(safe-area-inset-right));
   }
-  #gameScreen, #onlineScreen { padding-top: calc(var(--rail-w) + 14px) !important; }
-  #homeScreen { padding-top: calc(var(--rail-w) + 28px) !important; padding-bottom: calc(var(--rail-w) + 24px) !important; }
-  #scoreScreen { padding-top: var(--rail-w) !important; }
-  #play-area { padding-bottom: calc(var(--rail-w) + 18px) !important; }
+  /* The rail also fills the status bar and home indicator strips, and
+     whatever the page doesn't cover is painted rail colour too, so the
+     frame always runs right to the screen edge. */
+  html, body { background: #2a1108 !important; }
+  body::before { display: none; }
+  html::after {
+    border-top-width: var(--edge-t);
+    border-bottom-width: var(--edge-b);
+    border-left-width: var(--edge-l);
+    border-right-width: var(--edge-r);
+  }
+  #homeScreen, #gameScreen, #onlineScreen, #scoreScreen {
+    padding-left: var(--edge-l) !important;
+    padding-right: var(--edge-r) !important;
+  }
+  #gameScreen, #onlineScreen { padding-top: calc(var(--edge-t) + 14px) !important; }
+  #homeScreen { padding-top: calc(var(--edge-t) + 28px) !important; padding-bottom: calc(var(--edge-b) + 24px) !important; }
+  #scoreScreen { padding-top: var(--edge-t) !important; }
+  #play-area { padding-bottom: calc(var(--edge-b) + 18px) !important; }
   #topbar, #onlineTopbar { padding-top: 6px; }
-  .toast-wrap { top: calc(var(--rail-w) + 14px) !important; }
+  .toast-wrap { top: calc(var(--edge-t) + 14px) !important; }
 
   /* Round reveal and deal summary: the sheet sits inside the rail */
   #revealOverlay, #onlineRevealOverlay {
-    inset: var(--rail-w) !important;
+    inset: var(--edge-t) var(--edge-r) var(--edge-b) var(--edge-l) !important;
     padding-bottom: 20px !important;
   }
   #revealOverlay > .reveal-header, #onlineRevealOverlay > .reveal-header {
@@ -788,5 +805,5 @@ body::before { background: var(--felt-edge); }
   #onlineContainer { padding-top: 6px; }
 
   /* Pop-up sheets stay clear of the rail on short screens */
-  .overlay, .htp-overlay, .fh-backdrop { padding: calc(var(--rail-w) + 16px) !important; }
+  .overlay, .htp-overlay, .fh-backdrop { padding: calc(var(--edge-t) + 16px) calc(var(--edge-r) + 16px) calc(var(--edge-b) + 16px) calc(var(--edge-l) + 16px) !important; }
 }
