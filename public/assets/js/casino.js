@@ -1,4 +1,4 @@
-// Crash v2.1.1
+// Crash v2.1.2
 // Lively touches for the casino table theme (casino.css).
 // Watches the page for what the game already does — a card placed, a
 // score changing, a round won, a game won — and adds chip stacks, card
@@ -103,17 +103,25 @@
     if (root.matches && root.matches('.chip-score, .rscore-val')) stackChip(root, isNew);
   }
 
-  // ── Fresh deals: cards slide in one by one ──────────────────
-  const gridCounts = new WeakMap();
-  function checkGrid(grid) {
-    const n = grid.children.length;
-    const prev = gridCounts.get(grid) || 0;
-    gridCounts.set(grid, n);
-    if (n >= 12 && n - prev >= 5 && !reduced) {
-      grid.classList.remove('dealing'); void grid.offsetWidth; grid.classList.add('dealing');
-      clearTimeout(grid._dealT);
-      grid._dealT = setTimeout(() => grid.classList.remove('dealing'), 1200);
-    }
+  // ── Fresh deals: turn the face-down cards over one by one ──
+  // crash.js deals each card with .face-down, then awaits this. Cards turn
+  // in the order they sit on the table: top left to bottom right.
+  function flipDeal(grid) {
+    if (!grid) return Promise.resolve();
+    const cards = [...grid.querySelectorAll('.card.face-down')];
+    const finish = c => { c.classList.remove('face-down', 'flip-up'); c.style.animationDelay = ''; };
+    if (reduced || !cards.length) { cards.forEach(finish); return Promise.resolve(); }
+    grid.classList.add('dealing');
+    const PAUSE = 280, STEP = 110, TURN = 340;
+    return new Promise(resolve => {
+      cards.forEach((c, i) => setTimeout(() => {
+        c.style.animationDelay = '';
+        c.classList.add('flip-up');
+        if (window.playTone) window.playTone('tap');
+        setTimeout(() => finish(c), TURN + 20);
+      }, PAUSE + i * STEP));
+      setTimeout(() => { grid.classList.remove('dealing'); resolve(); }, PAUSE + (cards.length - 1) * STEP + TURN + 40);
+    });
   }
 
   // ── A tapped card flies into its hand ───────────────────────
@@ -168,7 +176,6 @@
         continue;
       }
       // childList
-      if (t.id === 'cards-grid' || t.id === 'onlineCardsGrid') checkGrid(t);
       if (t.id === 'sbBoard') {
         // The scoreboard redraws every change: celebrate when a winner first appears
         const w = t.querySelector('.sb-winner');
@@ -178,8 +185,6 @@
       if (t.matches && t.matches('.chip-score, .rscore-val')) { stackChip(t, false); continue; }
       for (const node of m.addedNodes) {
         if (node.nodeType !== 1) continue;
-        if (node.id === 'onlineCardsGrid' || node.id === 'cards-grid') checkGrid(node);
-        else if (node.querySelector) { const g = node.querySelector('#onlineCardsGrid'); if (g) checkGrid(g); }
         refreshChips(node, true);
       }
     }
@@ -190,5 +195,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.CASINO_FX = { burst, shower };
+  window.CASINO_FX = { burst, shower, flipDeal };
 })();
