@@ -1,4 +1,4 @@
-// Crash v2.1.6
+// Crash v2.1.7
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -938,6 +938,8 @@ const GAME = (() => {
           const scoreEl=document.getElementById(`rscoreval_${wp.id}`);
           const chipEl=document.getElementById(`rscore_${wp.id}`);
           if(chipEl)chipEl.classList.add('scoring');
+          // The dealer slides the winnings over to the player's pile
+          if(scoreEl&&window.CASINO_FX&&window.CASINO_FX.slideChip)await window.CASINO_FX.slideChip(scoreEl,gained);
           let _hitEleven=false;
           if(scoreEl){
             // Count up
@@ -2488,6 +2490,8 @@ const ONLINE = (() => {
           const scoreEl=document.getElementById(`orscoreval_${ws.id}`);
           const chipEl=document.getElementById(`orscore_${ws.id}`);
           if(chipEl)chipEl.classList.add('scoring');
+          // The dealer slides the winnings over to the player's pile
+          if(scoreEl&&window.CASINO_FX&&window.CASINO_FX.slideChip)await window.CASINO_FX.slideChip(scoreEl,gained);
           if(scoreEl){let cur=G.revealScores[ws.id]||0;const tgt=Math.min(cur+gained,11);const step=Math.ceil(gained/3);while(cur<tgt){cur=Math.min(cur+step,tgt);G.revealScores[ws.id]=cur;scoreEl.textContent=cur;if(cur>=11){_hitEleven=true;G._gamewinPlayed=true;if(chipEl){chipEl.classList.remove('scoring');chipEl.classList.add('chip-eleven');}playTone('gamewin');}else{playTone('tap');}await new Promise(res=>setTimeout(res,120));}}
           await new Promise(res=>setTimeout(res,200));if(chipEl&&!_hitEleven)chipEl.classList.remove('scoring');
           // Pulse at 10 points
