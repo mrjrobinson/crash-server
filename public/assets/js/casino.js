@@ -1,4 +1,4 @@
-// Crash v2.1.4
+// Crash v2.1.5
 // Lively touches for the casino table theme (casino.css).
 // Watches the page for what the game already does — a card placed, a
 // score changing, a round won, a game won — and adds chip stacks, card
