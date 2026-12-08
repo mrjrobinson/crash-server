@@ -1,4 +1,4 @@
-/* Crash v2.1.0 */
+/* Crash v2.1.1 */
 /* ══════════════════════════════════════════════════════════════
    CRASH — "Vegas table" theme
    Loaded after refresh.css. Rich green felt under warm table
@@ -23,7 +23,8 @@
   --red-lo: #7d0b1c;
   --accent: #6fe59c;
   --muted: #a3c2ab;
-  --rail: linear-gradient(180deg, #4a2412 0%, #2c1209 55%, #1d0a04 100%);
+  --rail-c: #2a1108;
+  --rail: linear-gradient(180deg, #2a1108 0%, #2a1108 60%, #1f0c05 100%);
   --panel-felt: linear-gradient(180deg, rgba(10, 60, 33, 0.92), rgba(5, 36, 19, 0.94));
   --gold-line: rgba(246, 203, 75, 0.42);
   --gold-line-soft: rgba(246, 203, 75, 0.22);
@@ -40,7 +41,6 @@ body::before { background: var(--felt-edge); }
 
 #homeScreen, #gameScreen, #scoreScreen, #onlineScreen {
   background: var(--table) !important;
-  background-attachment: fixed !important;
   background-size: auto, 160px 160px, auto !important;
 }
 /* Felt noise is a texture, not a pattern: keep it soft */
@@ -309,6 +309,7 @@ body::before { background: var(--felt-edge); }
 .chip-name { color: #f3e2b0 !important; font-weight: 800; }
 .chip-score, .rscore-val {
   --chip: #b3122a;
+  --chip-dark: #6e0a19;
   --edge: #f4efe2;
   display: grid !important;
   place-items: center;
@@ -326,10 +327,9 @@ body::before { background: var(--felt-edge); }
     radial-gradient(circle, var(--chip) 0 50%, rgba(255, 255, 255, 0.9) 51% 54%, var(--chip) 55% 62%, transparent 63%),
     repeating-conic-gradient(from 11deg, var(--chip) 0 22.5deg, var(--edge) 22.5deg 45deg);
   box-shadow: var(--stack, 0 2px 0 rgba(0, 0, 0, 0.35)), 0 3px 6px rgba(0, 0, 0, 0.4);
-  transition: margin 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
-.score-chip.you .chip-score, .rscore-chip.you .rscore-val { --chip: #13202a; --edge: var(--gold); color: var(--gold) !important; }
-.chip-score.leading, .score-chip.winner-top .chip-score { --chip: #c98d12; --edge: #fff2c0; color: #2a1a00 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.score-chip.you .chip-score, .rscore-chip.you .rscore-val { --chip: #13202a; --chip-dark: #b9791a; --edge: var(--gold); color: var(--gold) !important; }
+.chip-score.leading, .score-chip.winner-top .chip-score { --chip: #c98d12; --chip-dark: #7a5208; --edge: #fff2c0; color: #2a1a00 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
 .chip-pop { animation: chipPop 0.5s var(--ease); }
 @keyframes chipPop {
   0% { transform: scale(1); }
@@ -377,7 +377,6 @@ body::before { background: var(--felt-edge); }
 }
 .card {
   transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease) !important;
-  will-change: transform;
 }
 @media (hover: hover) {
   .card:hover {
@@ -390,9 +389,13 @@ body::before { background: var(--felt-edge); }
   box-shadow: 0 0 0 2px rgba(246, 203, 75, 0.85), 0 26px 30px -12px rgba(0, 0, 0, 0.85) !important;
   z-index: 2;
 }
+/* The board redraws every card on each tap: don't replay an entrance
+   animation then, or the whole hand flickers. */
+#cards-grid > .card.deal-in, #onlineCardsGrid > .card.deal-in { animation: none; }
+#cards-grid > .card.removing, #onlineCardsGrid > .card.removing { animation: cardExit 0.08s ease forwards; }
 /* A fresh deal: cards slide in from the dealer one after another */
 @media (prefers-reduced-motion: no-preference) {
-  .dealing > .card { animation: dealIn 0.5s var(--ease) both; }
+  #cards-grid.dealing > .card, #onlineCardsGrid.dealing > .card { animation: casinoDealIn 0.5s var(--ease) both; }
   .dealing > .card:nth-child(1) { animation-delay: 0.00s; }
   .dealing > .card:nth-child(2) { animation-delay: 0.04s; }
   .dealing > .card:nth-child(3) { animation-delay: 0.08s; }
@@ -407,7 +410,7 @@ body::before { background: var(--felt-edge); }
   .dealing > .card:nth-child(12) { animation-delay: 0.44s; }
   .dealing > .card:nth-child(13) { animation-delay: 0.48s; }
 }
-@keyframes dealIn {
+@keyframes casinoDealIn {
   from { opacity: 0; transform: translate(0, -60vh) rotate(-25deg) scale(0.7); }
   70% { opacity: 1; }
   to { opacity: 1; transform: none; }
@@ -433,9 +436,12 @@ body::before { background: var(--felt-edge); }
 #revealOverlay, #onlineRevealOverlay {
   background: var(--table) !important;
   background-size: auto, 160px 160px, auto !important;
-  background-attachment: fixed !important;
 }
 #revealOverlay > .reveal-header, #onlineRevealOverlay > .reveal-header {
+  margin-left: -10px;
+  margin-right: -10px;
+  padding-left: 16px;
+  padding-right: 16px;
   background: var(--rail) !important;
   border-bottom: 2px solid transparent;
   box-shadow: 0 1px 0 rgba(246, 203, 75, 0.7), 0 10px 18px -8px rgba(0, 0, 0, 0.85) !important;
@@ -471,7 +477,7 @@ body::before { background: var(--felt-edge); }
 .rscore-val { font-size: 1.2rem !important; }
 .rscore-chip.scoring { border-color: var(--gold) !important; box-shadow: 0 0 22px -4px rgba(246, 203, 75, 0.7) !important; }
 .rscore-chip.scoring .rscore-val { animation: chipPop 0.5s var(--ease); }
-.rscore-chip.chip-eleven .rscore-val { --chip: #c98d12; --edge: #fff2c0; color: #2a1a00 !important; }
+.rscore-chip.chip-eleven .rscore-val { --chip: #c98d12; --chip-dark: #7a5208; --edge: #fff2c0; color: #2a1a00 !important; }
 .rscore-chip.chip-eleven { border-color: var(--gold) !important; box-shadow: 0 0 26px -2px rgba(246, 203, 75, 0.8) !important; }
 
 .reveal-round-label {
@@ -699,6 +705,7 @@ body::before { background: var(--felt-edge); }
     padding-right: max(24px, calc(50% - 650px + 24px)) !important;
   }
   #revealOverlay > *, #onlineRevealOverlay > * { max-width: 1300px; }
+  #revealOverlay, #onlineRevealOverlay { --rv-max: 1300px; }
 }
 
 /* Phones: keep the badges compact so the whole hand still fits */

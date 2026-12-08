@@ -1,4 +1,4 @@
-// Crash v2.1.0
+// Crash v2.1.1
 // Lively touches for the casino table theme (casino.css).
 // Watches the page for what the game already does — a card placed, a
 // score changing, a round won, a game won — and adds chip stacks, card
@@ -76,14 +76,17 @@
     const score = parseInt(el.textContent, 10) || 0;
     const layers = Math.min(5, Math.ceil(score / 2));
     const step = 2.2;
-    const chip = getComputedStyle(el).getPropertyValue('--chip').trim() || '#b3122a';
-    const dark = `color-mix(in srgb, ${chip} 60%, black)`;
+    // Alternate dark and bright chip edges; the colours come from the badge's own CSS
     const shadows = [];
-    for (let i = 1; i <= layers; i++) shadows.push(`0 ${i * step}px 0 ${i % 2 ? dark : chip}`);
+    for (let i = 1; i <= layers; i++) shadows.push(`0 ${(i * step).toFixed(1)}px 0 var(${i % 2 ? '--chip-dark' : '--chip'})`);
+    const stack = shadows.length ? shadows.join(',') : '0 2px 0 rgba(0,0,0,0.35)';
+    // The board redraws its badges on every tap: only touch styles that changed
+    if (el.style.getPropertyValue('--stack') !== stack) {
     el.style.setProperty('--stack', shadows.length ? shadows.join(',') : '0 2px 0 rgba(0,0,0,0.35)');
     el.style.setProperty('--stack-h', `${layers * step}px`);
     // The coin rises as the stack grows, so the badge keeps its height
     el.style.marginTop = `${2 + (5 - layers) * step}px`;
+    }
     const chipEl = el.closest('.score-chip, .rscore-chip');
     const nameEl = chipEl && chipEl.querySelector('.chip-name, .rscore-name');
     const key = (el.id || '') + '|' + (nameEl ? nameEl.textContent : '');
@@ -120,13 +123,14 @@
     if (!card) { pending = null; return; }
     const grid = card.parentElement;
     const slot = document.querySelector('#hands-area .hand-slot.active, #onlineHandsArea .hand-slot.active');
-    pending = { grid, n: grid.children.length, rect: card.getBoundingClientRect(), html: card.outerHTML, slot: slot && slot.getBoundingClientRect() };
+    pending = { card, rect: card.getBoundingClientRect(), html: card.outerHTML, slot: slot && slot.getBoundingClientRect() };
   }, true);
   document.addEventListener('click', () => {
     if (!pending || reduced) return;
     const p = pending; pending = null;
     setTimeout(() => {
-      if (!p.slot || p.grid.children.length >= p.n) return; // nothing was placed
+      if (!p.slot || !p.card.classList.contains('removing')) return; // nothing was placed
+      p.card.style.visibility = 'hidden';
       const ghost = document.createElement('div');
       ghost.innerHTML = p.html;
       const el = ghost.firstElementChild;
