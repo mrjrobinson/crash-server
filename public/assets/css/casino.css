@@ -1,4 +1,4 @@
-/* Crash v2.1.2 */
+/* Crash v2.1.3 */
 /* ══════════════════════════════════════════════════════════════
    CRASH — "Vegas table" theme
    Loaded after refresh.css. Rich green felt under warm table
@@ -395,7 +395,7 @@ body::before { background: var(--felt-edge); }
 #cards-grid > .card.removing, #onlineCardsGrid > .card.removing { animation: cardExit 0.08s ease forwards; }
 /* Dealing: each card lands face down (crash.js adds .face-down), then
    casino.js turns them over one by one, top left to bottom right. */
-.card.face-down::after {
+.card.face-down::after, .rv-card.face-down::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -410,9 +410,9 @@ body::before { background: var(--felt-edge); }
   pointer-events: none;
 }
 #cards-grid > .card.face-down, #onlineCardsGrid > .card.face-down { animation: casinoDealIn 0.32s var(--ease) both; }
-#cards-grid > .card.flip-up, #onlineCardsGrid > .card.flip-up { animation: cardFlip 0.34s ease-in-out both; }
+#cards-grid > .card.flip-up, #onlineCardsGrid > .card.flip-up, .rv-card.flip-up { animation: cardFlip 0.34s ease-in-out both; }
 /* the back disappears halfway through the turn, when the card is edge on */
-.card.face-down.flip-up::after { animation: cardBackOff 0.01s linear 0.17s both; }
+.card.face-down.flip-up::after, .rv-card.face-down.flip-up::after { animation: cardBackOff 0.01s linear 0.17s both; }
 .dealing { pointer-events: none; }
 @keyframes cardFlip {
   0% { transform: perspective(600px) rotateY(0deg); }

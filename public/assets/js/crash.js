@@ -1,4 +1,4 @@
-// Crash v2.1.2
+// Crash v2.1.3
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -64,6 +64,36 @@ function cardFaceHTML(card){
 
 // Full card face for the round-by-round reveal
 function revealCardHTML(card,bonus){return`<div class="rv-card${card.colour==='red'?' red':''}${bonus?' rv-bonus':''}">${cardFaceHTML(card)}</div>`;}
+
+// Reveal: cards are dealt face down, then turned over a column at a time —
+// every player's first card, then every second card, then the third.
+// The hand name stays hidden until all the cards are face up.
+function revealFaceDown(grid){
+  if(!grid)return;
+  grid.querySelectorAll('.rv-card').forEach(c=>c.classList.add('face-down'));
+  grid.querySelectorAll('.reveal-player-card').forEach(pc=>{
+    const ht=pc.querySelector('.rpc-hand-type');if(!ht)return;
+    ht.dataset.kind=ht.textContent;ht.dataset.cls=ht.className;
+    if(pc.querySelector('.rv-card')){ht.textContent='…';ht.className='rpc-hand-type rht-none';}
+  });
+}
+async function revealFlipCards(grid,tone){
+  if(!grid)return;
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hands=[...grid.querySelectorAll('.rv-hand')].map(h=>[...h.querySelectorAll('.rv-card.face-down')]);
+  const cols=Math.max(0,...hands.map(h=>h.length));
+  for(let k=0;k<cols;k++){
+    for(const h of hands){
+      const c=h[k];if(!c||!c.isConnected)continue;
+      c.classList.add('flip-up');if(tone)tone('card');
+      setTimeout(()=>c.classList.remove('face-down','flip-up'),360);
+      await new Promise(r=>setTimeout(r,reduced?0:150));
+    }
+    if(!reduced)await new Promise(r=>setTimeout(r,120));
+  }
+  await new Promise(r=>setTimeout(r,reduced?0:360));
+  grid.querySelectorAll('.rpc-hand-type[data-kind]').forEach(ht=>{ht.textContent=ht.dataset.kind;ht.className=ht.dataset.cls;});
+}
 
 // ══════════════════════════════════════
 // SHARED TOAST
@@ -866,7 +896,9 @@ const GAME = (() => {
 
       // Rebuild player grid — all hidden first
       const grid=document.getElementById('revealPlayersGrid');
-      grid.innerHTML=r.played.map(p=>buildRevealPlayerCard(p,false,false)).join('');
+      // Cards arrive face down
+      grid.innerHTML=r.played.map(p=>buildRevealPlayerCard(p,true,false)).join('');
+      revealFaceDown(grid);
 
       // Flip in each player card one by one
       const cards=grid.querySelectorAll('.reveal-player-card');
@@ -879,15 +911,9 @@ const GAME = (() => {
       // Pause for tension
       await new Promise(res=>setTimeout(res,500));
 
-      // Show hand type text on each card
-      // (already shown — now reveal cards)
-      const updatedGrid=document.getElementById('revealPlayersGrid');
-      if(!updatedGrid)return;
-      updatedGrid.innerHTML=r.played.map(p=>buildRevealPlayerCard(p,true,false)).join('');
-      // Re-make visible immediately (cards just got re-rendered)
-      updatedGrid.querySelectorAll('.reveal-player-card').forEach(c=>{
-        c.classList.add('visible');
-      });
+      // Turn the cards over: everyone's first card, then second, then third
+      if(!document.getElementById('revealPlayersGrid'))return;
+      await revealFlipCards(grid,playTone);
 
       await new Promise(res=>setTimeout(res,400));
 
@@ -2439,12 +2465,13 @@ const ONLINE = (() => {
       document.getElementById('oRevealRoundOutcome').className='reveal-round-outcome';
 
       const grid=document.getElementById('oRevealPlayersGrid');
-      grid.innerHTML=r.played.map(p=>buildPlayerCard(p,false,false)).join('');
+      grid.innerHTML=r.played.map(p=>buildPlayerCard(p,true,false)).join('');
+      revealFaceDown(grid);
       const cards=grid.querySelectorAll('.reveal-player-card');
       for(let i=0;i<cards.length;i++){await new Promise(res=>setTimeout(res,180));cards[i].classList.add('visible');playTone('card');}
       await new Promise(res=>setTimeout(res,500));
-      grid.innerHTML=r.played.map(p=>buildPlayerCard(p,true,false)).join('');
-      grid.querySelectorAll('.reveal-player-card').forEach(c=>c.classList.add('visible'));
+      // Turn the cards over: everyone's first card, then second, then third
+      await revealFlipCards(grid,playTone);
       await new Promise(res=>setTimeout(res,400));
       grid.innerHTML=r.played.map(p=>buildPlayerCard(p,true,true)).join('');
       grid.querySelectorAll('.reveal-player-card').forEach(c=>c.classList.add('visible'));
