@@ -1,15 +1,17 @@
-// Crash v2.0.11
+// Crash v2.1.0
 // Crash service worker: makes the app installable and lets local play and the
 // scoreboard work offline. Pages and code are fetched network-first, so players
 // always get the latest version when online; the cache is only a fallback.
-const CACHE = 'crash-v2.0.11';
+const CACHE = 'crash-v2.1.0';
 const CORE = [
   '/',
   '/manifest.json',
   '/assets/css/crash.css',
   '/assets/css/refresh.css',
+  '/assets/css/casino.css',
   '/assets/js/socket-shim.js',
   '/assets/js/crash.js',
+  '/assets/js/casino.js',
   '/assets/js/app.js',
   '/assets/img/CPU1.jpg',
   '/assets/img/CPU2.jpg',
