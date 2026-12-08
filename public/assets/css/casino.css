@@ -1,4 +1,4 @@
-/* Crash v2.1.1 */
+/* Crash v2.1.2 */
 /* ══════════════════════════════════════════════════════════════
    CRASH — "Vegas table" theme
    Loaded after refresh.css. Rich green felt under warm table
@@ -393,25 +393,35 @@ body::before { background: var(--felt-edge); }
    animation then, or the whole hand flickers. */
 #cards-grid > .card.deal-in, #onlineCardsGrid > .card.deal-in { animation: none; }
 #cards-grid > .card.removing, #onlineCardsGrid > .card.removing { animation: cardExit 0.08s ease forwards; }
-/* A fresh deal: cards slide in from the dealer one after another */
-@media (prefers-reduced-motion: no-preference) {
-  #cards-grid.dealing > .card, #onlineCardsGrid.dealing > .card { animation: casinoDealIn 0.5s var(--ease) both; }
-  .dealing > .card:nth-child(1) { animation-delay: 0.00s; }
-  .dealing > .card:nth-child(2) { animation-delay: 0.04s; }
-  .dealing > .card:nth-child(3) { animation-delay: 0.08s; }
-  .dealing > .card:nth-child(4) { animation-delay: 0.12s; }
-  .dealing > .card:nth-child(5) { animation-delay: 0.16s; }
-  .dealing > .card:nth-child(6) { animation-delay: 0.20s; }
-  .dealing > .card:nth-child(7) { animation-delay: 0.24s; }
-  .dealing > .card:nth-child(8) { animation-delay: 0.28s; }
-  .dealing > .card:nth-child(9) { animation-delay: 0.32s; }
-  .dealing > .card:nth-child(10) { animation-delay: 0.36s; }
-  .dealing > .card:nth-child(11) { animation-delay: 0.40s; }
-  .dealing > .card:nth-child(12) { animation-delay: 0.44s; }
-  .dealing > .card:nth-child(13) { animation-delay: 0.48s; }
+/* Dealing: each card lands face down (crash.js adds .face-down), then
+   casino.js turns them over one by one, top left to bottom right. */
+.card.face-down::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 225, 150, 0.95) 0 9%, rgba(185, 121, 26, 0.95) 10% 13%, transparent 14%),
+    repeating-linear-gradient(45deg, rgba(255, 215, 120, 0.28) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(-45deg, rgba(255, 215, 120, 0.28) 0 1.5px, transparent 1.5px 8px),
+    radial-gradient(ellipse at 50% 35%, #d42a42, #8e0d20 75%);
+  box-shadow: inset 0 0 0 4px #fbf8f0, inset 0 0 0 5px rgba(185, 121, 26, 0.9), inset 0 0 0 9px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
 }
+#cards-grid > .card.face-down, #onlineCardsGrid > .card.face-down { animation: casinoDealIn 0.32s var(--ease) both; }
+#cards-grid > .card.flip-up, #onlineCardsGrid > .card.flip-up { animation: cardFlip 0.34s ease-in-out both; }
+/* the back disappears halfway through the turn, when the card is edge on */
+.card.face-down.flip-up::after { animation: cardBackOff 0.01s linear 0.17s both; }
+.dealing { pointer-events: none; }
+@keyframes cardFlip {
+  0% { transform: perspective(600px) rotateY(0deg); }
+  50% { transform: perspective(600px) rotateY(90deg) scale(1.06); }
+  100% { transform: perspective(600px) rotateY(0deg); }
+}
+@keyframes cardBackOff { from { opacity: 1; } to { opacity: 0; } }
 @keyframes casinoDealIn {
-  from { opacity: 0; transform: translate(0, -60vh) rotate(-25deg) scale(0.7); }
+  from { opacity: 0; transform: translate(-30px, -50px) rotate(-14deg) scale(0.8); }
   70% { opacity: 1; }
   to { opacity: 1; transform: none; }
 }

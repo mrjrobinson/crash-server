@@ -1,4 +1,4 @@
-// Crash v2.0.10
+// Crash v2.1.2
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -1168,7 +1168,7 @@ const GAME = (() => {
     for(let i=0;i<human.dealCards.length;i++){
       const card=human.dealCards[i];
       const div=document.createElement('div');
-      div.className='card deal-in'+(card.colour==='red'?' red':'');
+      div.className='card deal-in face-down'+(card.colour==='red'?' red':'');
       div.dataset.cid=card.id;
       div.innerHTML=cardFaceHTML(card);
       div.addEventListener('click',()=>GAME.tapCard(card.id));
@@ -1176,6 +1176,9 @@ const GAME = (() => {
       playTone('card');
       await new Promise(r=>setTimeout(r,60));
     }
+    // Cards land face down; turn them over one by one
+    if(window.CASINO_FX&&window.CASINO_FX.flipDeal)await window.CASINO_FX.flipDeal(grid);
+    else grid.querySelectorAll('.face-down').forEach(c=>c.classList.remove('face-down'));
 
     STATE.resolvingDeal=false;
     document.getElementById('playBtn').disabled=false;
@@ -2103,14 +2106,17 @@ const ONLINE = (() => {
     for(let i=0;i<dealCards.length;i++){
       const card=dealCards[i];
       const div=document.createElement('div');
-      div.className='card deal-in'+(card.colour==='red'?' red':'');
-      div.dataset.cid=card.id;div.style.animationDelay=i*55+'ms';
+      div.className='card deal-in face-down'+(card.colour==='red'?' red':'');
+      div.dataset.cid=card.id;
       div.innerHTML=cardFaceHTML(card);
       div.addEventListener('click',()=>tapCard(card.id));
       grid.appendChild(div);
       playTone('card');
       await new Promise(r=>setTimeout(r,55));
     }
+    // Cards land face down; turn them over one by one
+    if(window.CASINO_FX&&window.CASINO_FX.flipDeal)await window.CASINO_FX.flipDeal(grid);
+    else grid.querySelectorAll('.face-down').forEach(c=>c.classList.remove('face-down'));
     if(submitBtn)submitBtn.disabled=false;
     toast(`Deal ${dealNumber} dealt — build your 4 hands`);
   }
