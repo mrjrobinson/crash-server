@@ -1,4 +1,4 @@
-/* Crash v2.1.6 */
+/* Crash v2.1.7 */
 /* ══════════════════════════════════════════════════════════════
    CRASH — "Vegas table" theme
    Loaded after refresh.css. Rich green felt under warm table
@@ -487,7 +487,6 @@ body::before { background: var(--felt-edge); }
 .rscore-chip .rscore-name { color: #f3e2b0 !important; }
 .rscore-val { font-size: 1.2rem !important; }
 .rscore-chip.scoring { border-color: var(--gold) !important; box-shadow: 0 0 22px -4px rgba(246, 203, 75, 0.7) !important; }
-.rscore-chip.scoring .rscore-val { animation: chipPop 0.5s var(--ease); }
 .rscore-chip.chip-eleven .rscore-val { --chip: #c98d12; --chip-dark: #7a5208; --edge: #fff2c0; color: #2a1a00 !important; }
 .rscore-chip.chip-eleven { border-color: var(--gold) !important; box-shadow: 0 0 26px -2px rgba(246, 203, 75, 0.8) !important; }
 
@@ -819,4 +818,11 @@ body::before { background: var(--felt-edge); }
 @media (min-width: 600px) {
   .rsb-score { font-size: 1.3rem !important; }
   .sb-points { font-size: 1.8rem !important; }
+}
+
+/* The chip the dealer slides over is a solid chip with a soft felt shadow */
+.fx-chip.fx-slide {
+  position: fixed;
+  z-index: 9999;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 55%, black), 0 8px 14px -4px rgba(0, 0, 0, 0.6);
 }
