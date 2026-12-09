@@ -1,4 +1,4 @@
-// Crash v2.1.8
+// Crash v2.1.9
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -63,6 +63,43 @@ function cardFaceHTML(card){
 }
 
 // Full card face for the round-by-round reveal
+// Four 3s is an instant Crash. Full-screen prompt; resolves when the button is pressed.
+function showFourThreesPrompt({you,name,cards}){
+  return new Promise(resolve=>{
+    const el=document.createElement('div');
+    el.className='crash-prompt';
+    el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');
+    const title=you?'YOU\'VE CRASHED!':`${name} HAS CRASHED!`;
+    const sub=you?'Four 3s is an instant Crash. Stop the game — you win!':`${name} was dealt four 3s — an instant Crash.`;
+    el.innerHTML=`<div class="cp-box">
+      <div class="cp-title" id="cpTitle">${title}</div>
+      <div class="cp-cards">${(cards||[]).map(c=>revealCardHTML(c)).join('')}</div>
+      <div class="cp-sub">${sub}</div>
+      <button class="cp-btn" type="button">${you?'Stop the game!':'See the result'}</button>
+    </div>`;
+    el.setAttribute('aria-labelledby','cpTitle');
+    document.body.appendChild(el);
+    if(window.playTone)window.playTone('crash');
+    if(navigator.vibrate)navigator.vibrate([80,40,80,40,250]);
+    const btn=el.querySelector('.cp-btn');
+    requestAnimationFrame(()=>{el.classList.add('show');btn.focus();});
+    btn.addEventListener('click',()=>{btn.disabled=true;el.classList.remove('show');setTimeout(()=>el.remove(),250);resolve();},{once:true});
+  });
+}
+
+// The cards a hand actually plays, as a person would put them down:
+// nothing for No hand, just the two matching cards for a Pair.
+// (Computer players can hold a third card that doesn't count.)
+function playedCards(cards){
+  cards=cards||[];
+  const ev=window.evaluateHand?window.evaluateHand(cards):null;
+  if(!ev)return[];
+  if(ev.kind==='Pair'&&cards.length>2){
+    const n={};cards.forEach(c=>{n[c.value]=(n[c.value]||0)+1;});
+    return cards.filter(c=>n[c.value]>=2).slice(0,2);
+  }
+  return cards;
+}
 function revealCardHTML(card,bonus){return`<div class="rv-card${card.colour==='red'?' red':''}${bonus?' rv-bonus':''}">${cardFaceHTML(card)}</div>`;}
 
 // Reveal: cards are dealt face down, then turned over a column at a time —
@@ -667,7 +704,7 @@ const GAME = (() => {
     const scoreBar=`<div class="result-score-bar">${STATE.players.map(p=>{const isLead=gameOver&&p.score===leadScore&&p.score>=11;const isWinner=isLead;const _fps=revealPips[p.id];const _fpHTML=_fps?_pipHTML(_fps):'';return`<div class="rsb-chip${p.isHuman?' rsb-you':''}${isLead?' rsb-lead':''}${isWinner?' rsb-winner':''}"><div class="rsb-name">${p.name}</div><div class="rsb-score">${p.score}</div>${isWinner?'<div class="rsb-crown">🏆</div>':isLead?'<div class="rsb-crown">👑</div>':''}${_fpHTML?`<div class="rpip-row">${_fpHTML}</div>`:''}</div>`;}).join('')}</div>`;
     const handsSection=STATE.players.map(player=>{
       const isYou=player.isHuman;const roundsWon=roundResults.filter(r=>r.winner&&r.winner.playerId===player.id).length;
-      return`<div class="player-hands-row"><div class="player-hands-label"><span class="plabel-name">${player.name}</span><span class="plabel-badge${isYou?' you-badge':''}">${player.score} pt${(player.score)===1?'':'s'}</span>${roundsWon>0?`<span class="plabel-badge deal-badge">${roundsWon} won</span>`:''}</div><div class="hands-fan-row">${player.hands.map((hand,idx)=>{const round=idx+1;const ev=evaluateHand(hand);const status=statusMap[`${player.id}-${round}`]||'ignored';let wrapCls='hand-fan-wrap';let typeCls='hand-fan-type';let typeStr='—';if(status==='winner'){wrapCls+=' hfw-win';typeCls+=' hft-win';typeStr=ev?ev.kind:'?';}else if(status==='cancelled'){wrapCls+=' hfw-cancel';typeCls+=' hft-cancel';typeStr=ev?ev.kind:'?';}else if(ev){typeStr=ev.kind;}else{wrapCls+=' hfw-none';typeCls+=' hft-none';}const statusIcon=status==='winner'?'✓':status==='cancelled'?'✕':'';const bonusVal=player.fourOfAKindValue&&player.bonusApplied?player.fourOfAKindValue:null;let bonusMarked=false;const fanCards=hand.length>0?hand.map(c=>{const hl=bonusVal&&!bonusMarked&&c.value===bonusVal&&hand.filter(x=>x.value===bonusVal).length===1;if(hl)bonusMarked=true;return fanCardHTML(c,hl);}).join(''):'<div style="font-size:0.6rem;color:var(--muted);padding-top:16px;text-align:center">—</div>';return`<div class="${wrapCls}"><div class="hand-fan-label">R${round}${statusIcon?` <span class="hf-icon">${statusIcon}</span>`:''}</div><div class="${typeCls}">${typeStr}</div><div class="fan-cards">${fanCards}</div></div>`;}).join('')}</div></div>`;
+      return`<div class="player-hands-row"><div class="player-hands-label"><span class="plabel-name">${player.name}</span><span class="plabel-badge${isYou?' you-badge':''}">${player.score} pt${(player.score)===1?'':'s'}</span>${roundsWon>0?`<span class="plabel-badge deal-badge">${roundsWon} won</span>`:''}</div><div class="hands-fan-row">${player.hands.map((hand,idx)=>{const round=idx+1;const ev=evaluateHand(hand);hand=playedCards(hand);const status=statusMap[`${player.id}-${round}`]||'ignored';let wrapCls='hand-fan-wrap';let typeCls='hand-fan-type';let typeStr='—';if(status==='winner'){wrapCls+=' hfw-win';typeCls+=' hft-win';typeStr=ev?ev.kind:'?';}else if(status==='cancelled'){wrapCls+=' hfw-cancel';typeCls+=' hft-cancel';typeStr=ev?ev.kind:'?';}else if(ev){typeStr=ev.kind;}else{wrapCls+=' hfw-none';typeCls+=' hft-none';}const statusIcon=status==='winner'?'✓':status==='cancelled'?'✕':'';const bonusVal=player.fourOfAKindValue&&player.bonusApplied?player.fourOfAKindValue:null;let bonusMarked=false;const fanCards=hand.length>0?hand.map(c=>{const hl=bonusVal&&!bonusMarked&&c.value===bonusVal&&hand.filter(x=>x.value===bonusVal).length===1;if(hl)bonusMarked=true;return fanCardHTML(c,hl);}).join(''):'<div style="font-size:0.6rem;color:var(--muted);padding-top:16px;text-align:center">—</div>';return`<div class="${wrapCls}"><div class="hand-fan-label">R${round}${statusIcon?` <span class="hf-icon">${statusIcon}</span>`:''}</div><div class="${typeCls}">${typeStr}</div><div class="fan-cards">${fanCards}</div></div>`;}).join('')}</div></div>`;
     }).join('');
     return`<div class="all-hands-section">${scoreBar}${handsSection}</div>`;
   }
@@ -711,8 +748,9 @@ const GAME = (() => {
     // Show hand type only after cards are revealed
     const handType=showCards?(ev?ev.kind:'No hand'):'…';
     const handTypeCls=showCards?(ev?'rpc-hand-type':'rpc-hand-type rht-none'):'rpc-hand-type rht-none';
-    const cards=showCards&&pData.cards&&pData.cards.length>0
-      ?`<div class="rv-hand">${pData.cards.map(c=>revealCardHTML(c)).join('')}</div>`
+    const shown=playedCards(pData.cards);
+    const cards=showCards&&shown.length>0
+      ?`<div class="rv-hand">${shown.map(c=>revealCardHTML(c)).join('')}</div>`
       :'';
     return`<div class="reveal-player-card ${statusCls}" id="rpc_${pData.playerId}">
       <div class="rpc-name"><span>${pData.player}</span>${badge}</div>
@@ -1058,6 +1096,8 @@ const GAME = (() => {
     // Kick off first round
     const knockers=STATE.players.filter(p=>p.fourOfAKindValue&&p.bonusApplied);
     if(knockers.length>0){await showKnockingAnimation(knockers.map(k=>k.name));}
+    // Instant Crash (four 3s): no hands were played, go straight to the result
+    if(!roundResults.length){document.querySelectorAll('.crash-prompt').forEach(e=>e.remove());showFinalResult();return;}
     showRound(0);
   }
 
@@ -1128,7 +1168,7 @@ const GAME = (() => {
     if(STATE.gameOver)return;
     const deck=shuffle(createDeck());let ptr=0;STATE.resolvingDeal=true;
     for(const p of STATE.players){p.dealCards=sortCards(deck.slice(ptr,ptr+13));ptr+=13;p.hands=[[],[],[],[]];p.lastDealBonus=false;p.bonusApplied=false;}
-    for(const p of STATE.players){if(hasFourThrees(p.dealCards)){p.score=11;STATE.gameOver=true;renderAll();document.getElementById('endTitle').textContent=`${p.name} wins!`;document.getElementById('endMessage').textContent=`${p.name} was dealt four 3s — instant Crash!`;const _eo=document.getElementById('endOverlay');if(_eo){_eo.classList.remove('hidden');_eo.style.display='';}saveState();STATE.resolvingDeal=false;return;}}
+    const crasher=STATE.players.find(p=>hasFourThrees(p.dealCards));
     for(let i=1;i<STATE.players.length;i++){STATE.players[i].hands=cpuArrange(STATE.players[i].dealCards);applyFourOfAKindBonus(STATE.players[i]);}
     STATE.selectedHand=0;
     STATE.sortOrder='none';
@@ -1143,7 +1183,7 @@ const GAME = (() => {
       return pairs;
     }
     const humanPairs=countPairs(STATE.players[0].dealCards);
-    if(humanPairs>=6){
+    if(humanPairs>=6&&!crasher){
       // Show 6-pairs prompt — player can re-deal or continue
       const choice=await new Promise(resolve=>{
         const overlay=document.createElement('div');
@@ -1209,9 +1249,31 @@ const GAME = (() => {
     else grid.querySelectorAll('.face-down').forEach(c=>c.classList.remove('face-down'));
 
     STATE.resolvingDeal=false;
-    document.getElementById('playBtn').disabled=false;
     saveState();
+    if(checkFourThrees())return;
+    document.getElementById('playBtn').disabled=false;
     toast(`Deal ${STATE.currentDeal} dealt — build your hands`);
+  }
+
+  // Four 3s: prompt, then stop the game with that player as the winner
+  function checkFourThrees(){
+    if(STATE.gameOver||!STATE.players||!STATE.players.length)return false;
+    const p=STATE.players.find(x=>hasFourThrees(x.dealCards||[]));
+    if(!p)return false;
+    document.getElementById('playBtn').disabled=true;
+    showFourThreesPrompt({you:!!p.isHuman,name:p.name,cards:p.dealCards.filter(c=>c.value==='3')}).then(()=>{
+      p.score=11;STATE.gameOver=true;STATE.carryPoints=0;
+      renderAll();saveState();
+      const msg=p.isHuman?'You were dealt four 3s — instant Crash!':`${p.name} was dealt four 3s — instant Crash!`;
+      const showEnd=()=>{
+        document.getElementById('endTitle').textContent=p.isHuman?'You win!':`${p.name} wins!`;
+        document.getElementById('endMessage').textContent=msg;
+        const _eo=document.getElementById('endOverlay');if(_eo){_eo.classList.remove('hidden');_eo.style.display='';}
+      };
+      const img=!p.isHuman&&getCpuImage(p.name);
+      showCrashAnimation(p.name,'Four 3s dealt!',()=>{if(img)showCpuWinFlash(p.name,img,showEnd);else showEnd();});
+    });
+    return true;
   }
 
   function startNewGame(){
@@ -1230,7 +1292,7 @@ const GAME = (() => {
     document.getElementById('startGameBtn').addEventListener('click',startNewGame);
     document.getElementById('continueGameBtn').addEventListener('click',()=>{
       const ok=loadState();document.getElementById('startOverlay').classList.add('hidden');
-      if(ok){document.getElementById('difficultySelect').value=STATE.difficulty||'normal';document.getElementById('difficultyToolbar').value=STATE.difficulty||'normal';renderAll();toast('Game resumed');}else startNewGame();
+      if(ok){document.getElementById('difficultySelect').value=STATE.difficulty||'normal';document.getElementById('difficultyToolbar').value=STATE.difficulty||'normal';renderAll();toast('Game resumed');checkFourThrees();}else startNewGame();
     });
     document.getElementById('playAgainBtn').addEventListener('click',()=>{document.getElementById('endOverlay').classList.add('hidden');safeRemove(STORAGE_KEY);const _so=document.getElementById('startOverlay');if(_so){_so.classList.remove('hidden');_so.style.display='';}});
     document.getElementById('closeEndBtn').addEventListener('click',()=>document.getElementById('endOverlay').classList.add('hidden'));
@@ -2118,7 +2180,7 @@ const ONLINE = (() => {
   }
 
   // ── Cards received ──
-  async function receivedCards({dealCards,dealNumber,carryPoints,fourOfAKindValue}){
+  async function receivedCards({dealCards,dealNumber,carryPoints,fourOfAKindValue,fourThrees}){
     G.lastGamePayouts={};G.myCards=dealCards;G.myHands=[[],[],[],[]];G.selectedHand=0;
     G.currentDeal=dealNumber;G.carryPoints=carryPoints;G.fourOfAKindValue=fourOfAKindValue;G.submitted=false;G.sortOrder='none';{const _tb=document.getElementById('onlineBonusBar');if(_tb)_tb.style.display='none';}
     const _wo=document.getElementById('onlineWaitingOverlay');if(_wo){_wo.classList.add('hidden');_wo.style.display='none';}
@@ -2145,6 +2207,11 @@ const ONLINE = (() => {
     // Cards land face down; turn them over one by one
     if(window.CASINO_FX&&window.CASINO_FX.flipDeal)await window.CASINO_FX.flipDeal(grid);
     else grid.querySelectorAll('.face-down').forEach(c=>c.classList.remove('face-down'));
+    if(fourThrees){
+      // Four 3s: instant Crash. Stop the game for everyone.
+      showFourThreesPrompt({you:true,name:G.myName,cards:dealCards.filter(c=>c.value==='3')}).then(()=>{if(socket)socket.emit('claim_crash');});
+      return;
+    }
     if(submitBtn)submitBtn.disabled=false;
     toast(`Deal ${dealNumber} dealt — build your 4 hands`);
   }
@@ -2380,7 +2447,7 @@ const ONLINE = (() => {
     const handType=showCards?(ev?ev.kind:'No hand'):'…';
     const htCls=showCards?(ev?'rpc-hand-type':'rpc-hand-type rht-none'):'rpc-hand-type rht-none';
     const _bval=showCards&&pData.fourOfAKindValue&&pData.bonusApplied?pData.fourOfAKindValue:null;
-    const cards=showCards&&pData.cards&&pData.cards.length>0?`<div class="rv-hand">${pData.cards.map(c=>revealCardHTML(c,_bval&&pData.cards.filter(x=>x.value===_bval).length===1&&c.value===_bval)).join('')}</div>`:'';
+    const shown=playedCards(pData.cards);const cards=showCards&&shown.length>0?`<div class="rv-hand">${shown.map(c=>revealCardHTML(c,_bval&&shown.filter(x=>x.value===_bval).length===1&&c.value===_bval)).join('')}</div>`:'';
     return`<div class="reveal-player-card ${statusCls}" id="orpc_${pData.playerId}"><div class="rpc-name"><span>${pData.player}</span>${badge}</div><div class="${htCls}">${handType}</div>${cards}</div>`;
   }
 
@@ -2574,7 +2641,7 @@ const ONLINE = (() => {
       const statusMap={};roundResults.forEach(r=>r.played.forEach(p=>{statusMap[`${p.playerId}-${r.round}`]=p.status;}));
       const leadScore=Math.max(0,...scores.map(s=>s.score));
       const scoreBar=`<div class="result-score-bar">${scores.map(s=>{const isLead=!!(gameWinner&&s.id===gameWinner.id);const isWinner=isLead;const _ops=G.revealPips&&G.revealPips[s.id];const _opHTML=_ops?_onlinePipHTML(s.id):'';return`<div class="rsb-chip${s.id===G.myId?' rsb-you':''}${isLead?' rsb-lead':''}${isWinner?' rsb-winner':''}"><div class="rsb-name">${s.name}</div><div class="rsb-score">${s.score}</div>${isWinner?'<div class="rsb-crown">🏆</div>':isLead?'<div class="rsb-crown">👑</div>':''}${_opHTML?`<div class="rpip-row">${_opHTML}</div>`:''}</div>`;}).join('')}</div>`;
-      const handsSection=allHands.map(ph=>{const isYou=ph.id===G.myId;const roundsWon=roundResults.filter(r=>r.winner&&r.winner.playerId===ph.id).length;const sc=scores.find(s=>s.id===ph.id);return`<div class="player-hands-row"><div class="player-hands-label"><span class="plabel-name">${ph.name}</span><span class="plabel-badge${isYou?' you-badge':''}">${sc?sc.score:0} pt${(sc?sc.score:0)===1?'':'s'}</span>${roundsWon>0?`<span class="plabel-badge deal-badge">${roundsWon} won</span>`:''}</div><div class="hands-fan-row">${ph.hands.map((hand,idx)=>{const round=idx+1;const ev=evaluateHand(hand);const status=statusMap[`${ph.id}-${round}`]||'ignored';let wrapCls='hand-fan-wrap';let typeCls='hand-fan-type';let typeStr='—';if(status==='winner'){wrapCls+=' hfw-win';typeCls+=' hft-win';typeStr=ev?ev.kind:'?';}else if(status==='cancelled'){wrapCls+=' hfw-cancel';typeCls+=' hft-cancel';typeStr=ev?ev.kind:'?';}else if(ev){typeStr=ev.kind;}else{wrapCls+=' hfw-none';typeCls+=' hft-none';}const bonusVal=ph.fourOfAKindValue&&ph.bonusApplied?ph.fourOfAKindValue:null;let bonusMarked=false;const fanCards=hand.length>0?hand.map(c=>{const hl=bonusVal&&!bonusMarked&&c.value===bonusVal&&hand.filter(x=>x.value===bonusVal).length===1;if(hl)bonusMarked=true;return fanCardHTML(c,hl);}).join(''):'<div style="font-size:0.58rem;color:var(--muted);padding-top:14px;text-align:center">—</div>';const icon=status==='winner'?'✓':status==='cancelled'?'✕':'';return`<div class="${wrapCls}"><div class="hand-fan-label">R${round}${icon?` ${icon}`:''}</div><div class="${typeCls}">${typeStr}</div><div class="fan-cards">${fanCards}</div></div>`;}).join('')}</div></div>`;}).join('');
+      const handsSection=allHands.map(ph=>{const isYou=ph.id===G.myId;const roundsWon=roundResults.filter(r=>r.winner&&r.winner.playerId===ph.id).length;const sc=scores.find(s=>s.id===ph.id);return`<div class="player-hands-row"><div class="player-hands-label"><span class="plabel-name">${ph.name}</span><span class="plabel-badge${isYou?' you-badge':''}">${sc?sc.score:0} pt${(sc?sc.score:0)===1?'':'s'}</span>${roundsWon>0?`<span class="plabel-badge deal-badge">${roundsWon} won</span>`:''}</div><div class="hands-fan-row">${ph.hands.map((hand,idx)=>{const round=idx+1;const ev=evaluateHand(hand);hand=playedCards(hand);const status=statusMap[`${ph.id}-${round}`]||'ignored';let wrapCls='hand-fan-wrap';let typeCls='hand-fan-type';let typeStr='—';if(status==='winner'){wrapCls+=' hfw-win';typeCls+=' hft-win';typeStr=ev?ev.kind:'?';}else if(status==='cancelled'){wrapCls+=' hfw-cancel';typeCls+=' hft-cancel';typeStr=ev?ev.kind:'?';}else if(ev){typeStr=ev.kind;}else{wrapCls+=' hfw-none';typeCls+=' hft-none';}const bonusVal=ph.fourOfAKindValue&&ph.bonusApplied?ph.fourOfAKindValue:null;let bonusMarked=false;const fanCards=hand.length>0?hand.map(c=>{const hl=bonusVal&&!bonusMarked&&c.value===bonusVal&&hand.filter(x=>x.value===bonusVal).length===1;if(hl)bonusMarked=true;return fanCardHTML(c,hl);}).join(''):'<div style="font-size:0.58rem;color:var(--muted);padding-top:14px;text-align:center">—</div>';const icon=status==='winner'?'✓':status==='cancelled'?'✕':'';return`<div class="${wrapCls}"><div class="hand-fan-label">R${round}${icon?` ${icon}`:''}</div><div class="${typeCls}">${typeStr}</div><div class="fan-cards">${fanCards}</div></div>`;}).join('')}</div></div>`;}).join('');
       document.getElementById('oRevealBody').innerHTML=winBanner+`<div class="all-hands-section">${scoreBar}${handsSection}</div>`;
       document.getElementById('oRevealPlayersGrid').innerHTML='';
       document.getElementById('oRevealDots').innerHTML='';
