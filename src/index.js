@@ -12,7 +12,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
   createDeck, shuffle, sortCards, evaluateHand, hasFourOfAKind, handsInOrder,
-  playDeal, countPairs, cpuOptimise
+  playDeal, countPairs, cpuOptimise, hasFourThrees
 } from './game.js';
 
 const ACTIVE_PHASES = new Set(['building', 'revealing', 'between_deals', 'six_pairs']);
@@ -244,7 +244,8 @@ export class CrashHub extends DurableObject {
       dealCards: p.dealCards,
       dealNumber: room.currentDeal,
       carryPoints: room.carryPoints,
-      fourOfAKindValue: p.fourOfAKindValue || null
+      fourOfAKindValue: p.fourOfAKindValue || null,
+      fourThrees: hasFourThrees(p.dealCards || [])
     });
   }
 
@@ -279,9 +280,16 @@ export class CrashHub extends DurableObject {
       p.bonusApplied = false;
       p.fourOfAKindValue = hasFourOfAKind(p.dealCards) || null;
     });
-    // Four 3s is handled when the deal is scored (playDeal), so it shows in the normal results screen.
-
     this.emitTo(room.code, 'room_update', this.roomSummary(room));
+
+    // Four 3s is an instant Crash. Everyone gets their cards; the holder is
+    // prompted to stop the game (claim_crash). A computer player claims it itself.
+    const crasher = room.players.find(p => hasFourThrees(p.dealCards));
+    if (crasher) {
+      this.releaseCards(room);
+      if (crasher.isCpu) this.later(4000, () => this.instantCrash(room.code, crasher.id));
+      return;
+    }
 
     // Six pairs: the first human with 6+ pairs may ask for a full re-deal
     const sixPairsPlayer = room.players.find(p => !p.isCpu && countPairs(p.dealCards) >= 6);
@@ -330,6 +338,35 @@ export class CrashHub extends DurableObject {
     });
     room.phase = room.gameOver ? 'gameover' : 'between_deals';
     if (!room.gameOver) room.currentDeal += 1;
+  }
+
+  // Four 3s: the game stops now and the holder wins, without playing the hands
+  instantCrash(code, playerId) {
+    const room = this.rooms[code];
+    if (!room || room.phase !== 'building') return;
+    const p = room.players.find(x => x.id === playerId);
+    if (!p || !hasFourThrees(p.dealCards || [])) return;
+    this.clearAutoSubmit(code);
+    const preDealScores = {};
+    room.players.forEach(x => { preDealScores[x.id] = x.score; });
+    p.score = 11;
+    room.gameOver = true;
+    room.carryPoints = 0;
+    room.phase = 'gameover';
+    room.readyMap = room.readyMap || {};
+    room.players.filter(x => x.isCpu).forEach(x => { room.readyMap[x.name] = true; });
+    this.emitTo(code, 'room_update', this.roomSummary(room));
+    this.broadcastActiveGames();
+    this.later(500, () => this.emitTo(code, 'ready_update', { readyMap: room.readyMap }));
+    this.emitTo(code, 'deal_results', {
+      roundResults: [],
+      gameWinner: { id: p.id, name: p.name, score: p.score },
+      gameMsg: `${p.name} was dealt four 3s — instant Crash!`,
+      winningRound: null,
+      scores: room.players.map(x => ({ id: x.id, name: x.name, score: x.score })),
+      preDealScores,
+      allHands: []
+    });
   }
 
   startAutoSubmitCountdown(room) {
@@ -560,6 +597,13 @@ const HANDLERS = {
     if (!room || !room.players.some(p => p.id === socket.id)) return;
     if (typeof image !== 'string' || !image.startsWith('data:image/') || image.length > MAX_SELFIE_CHARS) return;
     socket.broadcast(room.code, 'celebrate_selfie', { name: cleanName(name, 'Player'), image });
+  },
+
+  // The holder of four 3s stops the game
+  claim_crash(socket) {
+    const room = this.rooms[socket.data.roomCode];
+    if (!room) return;
+    this.instantCrash(room.code, socket.id);
   },
 
   six_pairs_response(socket, { redeal }) {
