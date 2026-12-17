@@ -1,4 +1,4 @@
-// Crash v2.1.9
+// Crash v2.1.10
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
@@ -1853,7 +1853,7 @@ const ONLINE = (() => {
         <div id="onlineHandsArea"></div>
         <div style="flex:1;overflow-y:auto;padding:5px 10px"><div id="onlineCardsGrid"></div></div>
         <div id="onlinePlayerStatus" style="display:flex;gap:5px;flex-wrap:wrap;padding:4px 10px;flex-shrink:0"></div>\n        <div id=\"gameTimerBar\" style=\"display:none;align-items:center;justify-content:center;gap:10px;padding:6px 10px;flex-shrink:0\">\n          <span style=\"font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em\">Auto-submitting in</span>\n          <span id=\"gameTimerNum\" style=\"font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--gold);line-height:1\">20</span>\n        </div>
-        <div style="padding:4px 28px calc(16px + env(safe-area-inset-bottom));flex-shrink:0">
+        <div id="onlineSubmitBar" style="display:flex;justify-content:center;padding:4px 28px calc(16px + env(safe-area-inset-bottom));flex-shrink:0">
           <button id="onlineSubmitBtn" style="width:100%;padding:14px;background:var(--gold);color:#0e1a12;border:0;border-radius:12px;font:inherit;font-size:1rem;font-weight:700;cursor:pointer">Submit hands</button>
         </div>`;
       document.getElementById('onlineSubmitBtn').addEventListener('click',()=>submitHands());
